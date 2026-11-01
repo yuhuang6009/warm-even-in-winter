@@ -28,12 +28,11 @@ const OVERLAY =
 // 目前仅邮件订阅用它；不设该变量时为空串 → 走同源相对路径。
 const BACKEND = ((import.meta.env.VITE_BACKEND_URL as string | undefined) ?? '').replace(/\/+$/, '')
 
-// 纯静态托管（GitHub Pages）下只有 SPA 三个页面存在，导航走站内 hash 路由。
-// 后端上线后改回 `${BACKEND}/portfolio` 等即可。
-const NAV_LINKS = [
-  { label: '作品集', href: '#/skills' },
-  { label: '工作台', href: '#/console' },
-]
+// 本地 FastAPI 同时托管作品集站（/portfolio）；纯静态托管（GitHub Pages）没有该路由。
+// 先探测 /api/projects，探测成功才把「作品集」指向真作品集，否则回退站内技能页。
+const IS_LOCAL_HOST =
+  typeof window !== 'undefined' &&
+  ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)
 
 const UI_FONT = { fontFamily: "'system-ui', sans-serif" }
 
@@ -53,6 +52,7 @@ function Home() {
     () => (localStorage.getItem('lumora.user') ? 'subscribed' : 'idle'),
   )
   const darkMode = activeVideo === 2
+  const [hasPortfolioBackend, setHasPortfolioBackend] = useState(Boolean(BACKEND) || IS_LOCAL_HOST)
 
   // ---- 全站页面转场 ----
   const [pageIn, setPageIn] = useState(true) // 首屏遮罩：初始盖住，随后淡出
@@ -63,6 +63,26 @@ function Home() {
       requestAnimationFrame(() => setPageIn(false))
     })
     return () => cancelAnimationFrame(raf)
+  }, [])
+
+  // 作品集站由 FastAPI 提供；纯静态托管探测失败时保持站内 #/skills
+  useEffect(() => {
+    if (BACKEND) return
+    let cancelled = false
+    fetch(`${BACKEND}/api/projects`)
+      .then((resp) => {
+        if (!resp.ok) throw new Error('portfolio backend unavailable')
+        return resp.json()
+      })
+      .then((data: unknown) => {
+        if (!cancelled) setHasPortfolioBackend(Array.isArray(data))
+      })
+      .catch(() => {
+        if (!cancelled) setHasPortfolioBackend(false)
+      })
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   // ---- WarpText：动态加载无类型 JS 模块（副作用自动扫描 data-warp-text 并初始化）----
@@ -147,6 +167,19 @@ function Home() {
     window.setTimeout(() => setIsTransitioning(false), 1000)
   }
 
+  const navLinks = hasPortfolioBackend
+    ? [
+        { label: '作品集', href: `${BACKEND}/portfolio` },
+        { label: '工作台', href: '#/console' },
+      ]
+    : [
+        { label: '作品集', href: '#/skills' },
+        { label: '工作台', href: '#/console' },
+      ]
+
+  // 本地后端可用时，「进入工作台」回到完整工作台；纯静态托管下进 React 控制台
+  const workbenchHref = hasPortfolioBackend ? `${BACKEND}/workbench` : '#/console'
+
   return (
     <section className="relative w-full h-screen overflow-hidden bg-black">
       {/* Background video stack */}
@@ -182,7 +215,7 @@ function Home() {
             className="hidden md:flex items-center liquid-glass rounded-full px-2 py-2 gap-1"
             style={UI_FONT}
           >
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
@@ -196,10 +229,10 @@ function Home() {
               </a>
             ))}
             <a
-              href="#/console"
+              href={workbenchHref}
               onClick={(e) => {
                 e.preventDefault()
-                go('#/console')
+                go(workbenchHref)
               }}
               className="ml-1 bg-white text-black rounded-full px-5 py-2 text-sm font-medium hover:bg-gray-100 transition-colors whitespace-nowrap"
             >
@@ -341,7 +374,7 @@ function Home() {
           style={UI_FONT}
         >
           <div className="flex flex-col items-center gap-7">
-            {NAV_LINKS.map((link, i) => (
+            {navLinks.map((link, i) => (
               <a
                 key={link.label}
                 href={link.href}
@@ -357,11 +390,11 @@ function Home() {
               </a>
             ))}
             <a
-              href="#/console"
+              href={workbenchHref}
               onClick={(e) => {
                 e.preventDefault()
                 setMenuOpen(false)
-                go('#/console')
+                go(workbenchHref)
               }}
               className="bg-white text-black rounded-full px-8 py-3 text-base font-medium menu-btn-in mt-3"
               style={{ animationDelay: '350ms' }}

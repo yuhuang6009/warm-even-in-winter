@@ -1,8 +1,8 @@
-# React Bits 组件移植笔记（WarpText 踩坑全记录）
+# React Bits 组件移植笔记（WarpText + DriftWall）
 
 > 网站：lumora（React 18 + Vite + Tailwind CSS 3）
 > 组件来源：https://www.reactbits.dev/（免费提示词 / Copy & Paste 代码）
-> 本文件记录 WarpText 移植全过程与所有踩坑，供后续移植其他组件时参考。
+> 本文件记录 WarpText / DriftWall 的移植过程与踩坑，供后续移植其他组件时参考。
 
 ## 一、WarpText 是什么
 
@@ -111,8 +111,33 @@
   - `verify-warp.js` WarpText 接管状态检查
   - `verify-scenes.js` 全场景 × 双视口布局稳定性回归
 - 本地静态服务器：`http://127.0.0.1:8000`（或 vite dev / preview）
+- **后台标签页陷阱（2026-10-31 实测）**：CDP 新建的后台 tab 中 `document.visibilityState === 'hidden'`，CSS transition 的 `currentTime` 停在 0、rAF 也不跑；直接读 computed style 会把悬停抬起误判成「没生效」。验证动效要用可见的 headless Chrome（独立临时 profile + remote debugging），或对 `getAnimations()` 调 `finish()` 后再读。
 
-## 五、下次从 React Bits 移植新组件 Checklist
+## 五、DriftWall 移植要点（2026-10-31）
+
+- 来源：React Bits Drift Wall（<https://www.reactbits.dev/components/drift-wall>），许可证 **MIT + Commons Clause**。原始 JS/CSS、官方用法、Copy for AI 提示词、LICENSE、预览图和中文说明都在 `../react-bits/drift-wall/`。
+- 本站版本：`src/components/DriftWall.tsx` + `DriftWall.css`，无额外依赖；`items` 改为必填，新增 `overlayOpacity`（默认 0.42）控制蒙层浓度。
+- 使用位置：独立全屏页 `#/photos`（`src/pages/Photos.tsx` + `photos.css`），控制台侧边栏「照片墙」只负责导航；不再在控制台内嵌。
+- 数据来源：`usePhotos()` 请求 `/api/photos`，`buildWallItems()` 按 `rounds` 展开并在每轮错开一位；默认 5 张种子 × 3 轮。API 失败回退 5 张内置图；API 成功但为空显示空状态，不回退。
+- 根节点 `height: 100%`，父容器必须有明确高度；照片墙页用 `.photos-stage` 的 `flex:1 + min-height:0` 撑满视口剩余高度，否则整面墙塌成 0。
+- 列方向交替、悬停列减速、指针视差、`prefers-reduced-motion` 停止漂移都是组件内置逻辑；`pauseOnHover` 才是暂停整面墙，本站使用默认 `false`。
+- 响应式不是 CSS 媒体查询：`columns` / `tileWidth` 是 JS 数值，`Photos.tsx` 按视口给出 6 / 5 / 4 / 3 列与 200 / 190 / 150 / 108 px，`gap` 16 / 10。
+- TS 注意：`@types/react` 没有 `data-${string}` 索引签名，`data-tile-id` / `data-col` 要直接写在 JSX 元素上，不能塞进公共 props 对象。
+- 本地验证：1440×900 / 1280×800 / 820×1180 / 375×812 → 6 / 5 / 4 / 3 列；控制台与照片墙互相导航正常；悬停列位移为 0、其他列继续漂移；悬停图 `opacity 1 + translateZ(52px)`、蒙层 0；`prefers-reduced-motion` 下所有列位移为 0。
+- **测试计数陷阱**：组件按容器高度克隆列内容（`copies = max(2, ceil(height * 1.6 / copyHeight) + 1)`），所以 DOM 图块数远大于 `items.length`，且随视口高度变化。`data-tile-id` 是 `${col}-${copyIndex}-${itemIndex}`，每个克隆节点都不同；断言时按 `col + itemIndex` 去重（或统计唯一图片来源），不要直接数 `data-tile-id` 或固定节点数。设置页的「N 张 × R 轮 = M 个图块」指的是 `items.length`，不是 DOM 节点数。
+
+## 六、React Bits MCP（2026-11-01）
+
+- React Bits 没有独立 MCP，官方推荐 **shadcn MCP + React Bits registry**：
+  - 项目 `components.json` 增加 `"registries": {"@react-bits": "https://reactbits.dev/r/{name}.json"}`（`package.json` 里也有一份，CLI 读取）。
+  - 全局安装：`claude mcp add --scope user shadcn ...`，重启 Claude Code 后生效。
+- MCP 只提供**结构化检索 / 查看源码 / 示例 / 安装命令**，不会替你写文件；真正落盘仍执行 `npx shadcn@latest add @react-bits/<Item>`。
+- 例：`search_items_in_registries` 查 `drift` 返回 288 条，含 `DriftWall-TS-CSS` / `DriftWall-JS-CSS` / `DriftWall-TS-TW`。
+- **不要直接 add 官方 DriftWall**：目标就是 `src/components/DriftWall.tsx` / `.css`，会覆盖本站已改造的动态版本。需要参考新版时先 `view_items_in_registries` / `get_item_examples_from_registries` 读源码，再手工合并。
+- 工作目录陷阱：shadcn MCP 用**进程 cwd** 找 `components.json`；`shadcn mcp --cwd <path>` 实测不生效（返回空 registry 列表）。当前用 `~/.claude/mcp/shadcn-mcp.cjs` 包装器，通过环境变量 `SHADCN_MCP_CWD` 指向 lumora 后再启动 MCP。
+- 与“去网站复制”的区别：代码同源；MCP 多了可搜索目录、依赖/版本元数据、示例和准确安装命令，省掉页面导航和手工复制，但集成、主题适配、交互改造仍要自己做。
+
+## 七、下次从 React Bits 移植新组件 Checklist
 
 1. **拿全材料**：组件代码（Copy & Paste）+ 它要求的依赖（framer-motion、tw-animate-css、
    lucide 图标等）——只给组件代码不够，配套 CSS/依赖漏了必炸

@@ -1,25 +1,30 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { LayoutDashboard, Package, Settings, LogOut, Menu, X } from 'lucide-react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Images, LayoutDashboard, Package, Settings, LogOut, Menu, X } from 'lucide-react'
 
 import summerBg from '../assets/summer.jpg'
+import PhotoManager from '../components/PhotoManager'
 
 const UI_FONT = { fontFamily: "'system-ui', sans-serif" }
 
-type Tab = 'dashboard' | 'skills' | 'settings'
+type Tab = 'dashboard' | 'settings'
+type NavItem = { id: Tab | 'skills' | 'photos'; label: string; icon: typeof LayoutDashboard }
 
-const NAV: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
+const NAV: NavItem[] = [
   { id: 'dashboard', label: '仪表盘', icon: LayoutDashboard },
   { id: 'skills', label: '我的Skills', icon: Package },
+  { id: 'photos', label: '照片墙', icon: Images },
   { id: 'settings', label: '设置', icon: Settings },
 ]
 
 function Console() {
   const navigate = useNavigate()
-  const [tab, setTab] = useState<Tab>('dashboard')
+  const [searchParams] = useSearchParams()
+  const [tab, setTab] = useState<Tab>(() =>
+    searchParams.get('tab') === 'settings' ? 'settings' : 'dashboard',
+  )
   const [menuOpen, setMenuOpen] = useState(false)
   const email = localStorage.getItem('lumora.user') || '访客'
-
   // 进入控制台时首屏遮罩淡出
   const [pageIn, setPageIn] = useState(true)
   useEffect(() => {
@@ -34,10 +39,10 @@ function Console() {
     navigate('/')
   }
 
-  const switchTab = (t: Tab) => {
-    if (t === 'skills') {
+  const switchTab = (t: NavItem['id']) => {
+    if (t === 'skills' || t === 'photos') {
       setMenuOpen(false)
-      navigate('/skills')
+      navigate(`/${t}`)
       return
     }
     setTab(t)
@@ -119,7 +124,7 @@ function Console() {
           </button>
 
           {/* 主内容区 */}
-          <main className="flex-1 min-w-0 px-5 sm:px-8 pb-6">
+          <main className="flex-1 min-w-0 h-full px-5 sm:px-8 pb-6">
             {tab === 'dashboard' && (
               <div className="h-full flex flex-col items-center justify-center text-center">
                 <h2
@@ -131,16 +136,7 @@ function Console() {
               </div>
             )}
 
-            {tab === 'settings' && (
-              <div className="h-full flex items-center justify-center">
-                <div className="glass-panel rounded-3xl px-8 py-6 text-center">
-                  <Settings className="w-8 h-8 text-white/80 mx-auto mb-3" />
-                  <p className="glass-text text-white/90 text-base" style={UI_FONT}>
-                    设置 建设中…
-                  </p>
-                </div>
-              </div>
-            )}
+            {tab === 'settings' && <PhotoManager />}
           </main>
         </div>
       </div>

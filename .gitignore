@@ -13,6 +13,9 @@ dist-ssr
 dist.bak-*/
 *.local
 
+# 原作品集副本（含 .env 与个人数据，不入库）
+anime-portfolio-副本/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
