@@ -210,9 +210,7 @@ function Home() {
           </span>
 
           <div
-            className={`hidden md:flex items-center liquid-glass rounded-full px-2 py-2 gap-1${
-              hasPortfolioBackend ? '' : ' liquid-glass--plain'
-            }`}
+            className="hidden md:flex items-center liquid-glass rounded-full px-2 py-2 gap-1"
             style={UI_FONT}
           >
             {navLinks.map((link) => (
@@ -234,7 +232,11 @@ function Home() {
                 e.preventDefault()
                 go(workbenchHref)
               }}
-              className="ml-1 bg-white text-black rounded-full px-5 py-2 text-sm font-medium hover:bg-gray-100 transition-colors whitespace-nowrap"
+              className={
+                hasPortfolioBackend
+                  ? 'ml-1 bg-white text-black rounded-full px-5 py-2 text-sm font-medium hover:bg-gray-100 transition-colors whitespace-nowrap'
+                  : 'px-4 py-2 text-sm text-white/90 hover:text-white transition-colors rounded-full whitespace-nowrap'
+              }
             >
               {hasPortfolioBackend ? '进入工作台 ⚡' : '进入控制台 →'}
             </a>
@@ -396,8 +398,12 @@ function Home() {
                 setMenuOpen(false)
                 go(workbenchHref)
               }}
-              className="bg-white text-black rounded-full px-8 py-3 text-base font-medium menu-btn-in mt-3"
-              style={{ animationDelay: '350ms' }}
+              className={
+                hasPortfolioBackend
+                  ? 'bg-white text-black rounded-full px-8 py-3 text-base font-medium menu-btn-in mt-3'
+                  : 'text-white text-3xl menu-link-in font-serif'
+              }
+              style={{ animationDelay: hasPortfolioBackend ? '350ms' : '100ms' }}
             >
               {hasPortfolioBackend ? '进入工作台 ⚡' : '进入控制台 →'}
             </a>
