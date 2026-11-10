@@ -1,9 +1,9 @@
 import type { DriftWallItem } from '../components/DriftWall'
-import photo1015 from '../assets/1015-900x1200.jpg'
-import photo1018 from '../assets/1018-900x1200.jpg'
-import photo1039 from '../assets/1039-900x1200.jpg'
-import photo1043 from '../assets/1043-900x1200.jpg'
-import summer from '../assets/summer.jpg'
+import wall1 from '../assets/photo-wall-1.jpg'
+import wall2 from '../assets/photo-wall-2.jpg'
+import wall3 from '../assets/photo-wall-3.jpg'
+import wall4 from '../assets/photo-wall-4.jpg'
+import wall5 from '../assets/photo-wall-5.jpg'
 import { apiUrl, mediaUrl } from './backend'
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
@@ -27,11 +27,11 @@ export interface PhotoState {
 }
 
 const FALLBACK_PHOTOS = [
-  { image: photo1015, title: '照片 1' },
-  { image: photo1018, title: '照片 2' },
-  { image: photo1039, title: '照片 3' },
-  { image: photo1043, title: '照片 4' },
-  { image: summer, title: '照片 5' },
+  { image: wall1, title: '照片 1' },
+  { image: wall2, title: '照片 2' },
+  { image: wall3, title: '照片 3' },
+  { image: wall4, title: '照片 4' },
+  { image: wall5, title: '照片 5' },
 ]
 
 export function isAcceptedImage(file: File): boolean {
@@ -42,7 +42,7 @@ export function isAcceptedImage(file: File): boolean {
 
 export function fallbackState(): PhotoState {
   return {
-    rounds: 3,
+    rounds: 4,
     photos: FALLBACK_PHOTOS.map((photo, index) => ({
       id: `fallback-${index + 1}`,
       title: photo.title,

@@ -167,15 +167,13 @@ function Home() {
     window.setTimeout(() => setIsTransitioning(false), 1000)
   }
 
+  // 本地后端可用时保留作品集/控制台入口；GitHub Pages 纯静态托管只保留一个控制台入口
   const navLinks = hasPortfolioBackend
     ? [
         { label: '作品集', href: `${BACKEND}/portfolio` },
         { label: '控制台', href: '#/console' },
       ]
-    : [
-        { label: '作品集', href: '#/skills' },
-        { label: '控制台', href: '#/console' },
-      ]
+    : []
 
   // 本地后端可用时，「进入工作台」回到完整工作台；纯静态托管下进 React 控制台
   const workbenchHref = hasPortfolioBackend ? `${BACKEND}/workbench` : '#/console'
@@ -236,7 +234,7 @@ function Home() {
               }}
               className="ml-1 bg-white text-black rounded-full px-5 py-2 text-sm font-medium hover:bg-gray-100 transition-colors whitespace-nowrap"
             >
-              进入工作台 ⚡
+              {hasPortfolioBackend ? '进入工作台 ⚡' : '进入控制台 →'}
             </a>
           </div>
 
@@ -399,7 +397,7 @@ function Home() {
               className="bg-white text-black rounded-full px-8 py-3 text-base font-medium menu-btn-in mt-3"
               style={{ animationDelay: '350ms' }}
             >
-              进入工作台 ⚡
+              {hasPortfolioBackend ? '进入工作台 ⚡' : '进入控制台 →'}
             </a>
           </div>
         </div>
