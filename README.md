@@ -15,7 +15,7 @@
 
 | 部分 | 内容 | 技术栈 | 代码位置 | 线上状态 |
 | --- | --- | --- | --- | --- |
-| ① **前端首页 SPA** | 首页 / 控制台 / 技能档案（照片墙 `#/photos` 为本地新增，待部署） | React 18 + Vite + TS | **本仓库** | ✅ 已上线 |
+| ① **前端首页 SPA** | 首页 / 控制台 / 技能档案 / 照片墙 / 日记 | React 18 + Vite + TS | **本仓库** | ✅ 已上线 |
 | ② **作品集站** | `/portfolio`、项目页、小暖聊天 | FastAPI + 原生 JS/CSS | `AI-Workbench` 仓库 | ⬜ 未部署 |
 | ③ **Workbench** | `/workbench`、天气 / 算力 / 计划 | FastAPI + 原生 JS/CSS | `AI-Workbench` 仓库 | ⬜ 未部署 |
 
@@ -24,15 +24,16 @@
 
 ---
 
-## 二、本仓库的四个页面
+## 二、本仓库的五个页面
 
-站点用 **HashRouter**，所有路由都是 `#/xxx`，静态托管零配置。首页 / 控制台 / 技能档案已上线；照片墙为本地新增，尚未部署。
+站点用 **HashRouter**，所有路由都是 `#/xxx`，静态托管零配置。五个页面均已上线；照片墙在纯静态托管下使用内置素材。
 
 | 页面 | 路由 | 说明 |
 | --- | --- | --- |
-| 首页 | `#/` | 4 段 AI 生成视频背景可切换（Golden Hour / Still Water / Deep Woods / Quiet Dawn）+ 透明 PNG 火车图层 + WarpText WebGL 文字动效 + 邮件订阅 + 全站页面转场 |
-| 控制台 | `#/console` | 全屏《夏日重现》背景 + 玻璃拟态 UI（`liquid-glass` / `glass-panel` / `glass-text`）+ 顶栏账号（localStorage 记忆）+ 登出 + 移动端抽屉导航（「我的Skills」「照片墙」跳转独立页面）；「设置」内置照片墙管理（需本地 FastAPI） |
-| 照片墙 | `#/photos` | 全屏 React Bits Drift Wall 透视照片墙：读取本地照片 API 的动态照片（默认 5 张种子、1–6 轮），持续漂移、悬停列减速 / 单张抬起、指针视差、边缘渐隐；API 不可用时回退内置 5 张；左上角返回控制台 |
+| 首页 | `#/` | 4 段 AI 生成视频背景可切换（Golden Hour / Still Water / Deep Woods / Quiet Dawn）+ 透明 PNG 火车图层 + WarpText WebGL 文字动效 + 邮件订阅 + 全站页面转场；纯静态托管下导航只保留「进入控制台」 |
+| 控制台 | `#/console` | 全屏《夏日重现》背景 + 玻璃拟态 UI（`liquid-glass` / `glass-panel` / `glass-text`）+ 顶栏账号（localStorage 记忆）+ 登出 + 移动端抽屉导航（「我的Skills」「照片墙」「日记」跳转独立页面）；「设置」内置照片墙管理（需本地 FastAPI） |
+| 照片墙 | `#/photos` | 全屏 React Bits Drift Wall 透视照片墙：持续漂移、悬停列减速 / 单张抬起、指针视差、边缘渐隐，支持漂移墙 / 网格双样式；本地 API 可用时读取 `data/photos.json`，静态托管回退 5 张内置素材；左上角返回控制台 |
+| 日记 | `#/diary` | 星空 Particles 背景 + 本地 IndexedDB 日记本：自动保存、标签筛选、专注模式、打字统计、随机回顾、导出 / 导入 JSON；数据只存在当前浏览器 |
 | 技能档案 | `#/skills` | 手风琴画廊（AccordionGallery，GSAP）展示 **14 组 / 144 个真实技能包**，悬停展开、方向键切换、详情卡片含技能标签墙与可复制安装命令 |
 
 ---
@@ -47,6 +48,8 @@
   - *WarpText*：WebGL 文字弯曲 / 透镜 / 波纹 / RGB 折射（原生 ESM + 本地 `vendor/ogl`，非 React 组件）
   - *AccordionGallery*：GSAP 手风琴画廊
   - *DriftWall*：React Bits 透视照片墙（纯 React + CSS，无额外依赖）
+  - *Particles*：星空粒子背景（GLSL 着色器，悬停视差 / 点击爆散）
+  - *ShinyText / BlurText*：流光标题与逐字模糊浮现（BlurText 依赖 `motion`）
 - **图标**：lucide-react
 - **字体**：Instrument Serif（Google Fonts）+ system-ui 中文
 
@@ -101,14 +104,14 @@ VITE_BACKEND_URL=https://你的后端域名 npm run build
 
 本仓库目前只做了纯静态部署，以下功能**有意未接入**：
 
-- **首页导航只有 2 个入口**（作品集 → `#/skills`、工作台 → `#/console`）。
-  后端的 `/portfolio`、`/workbench` 等尚未部署，指向它们会 404，故暂不放。
-  后端上线后把 `Home.tsx` 的 `NAV_LINKS` 改回 `${BACKEND}/...` 即可——
+- **首页导航只保留「进入控制台」**。后端的 `/portfolio`、`/workbench` 等尚未部署，
+  指向它们会 404，故纯静态托管下不显示；本地 FastAPI 可用时仍保留作品集 / 控制台 / 进入工作台导航。
   `go()` 按 `href.startsWith('#')` 分流，两种跳转都支持。
 - **邮件订阅**调用 `POST /api/early-access`，纯静态下该接口不存在会 404，
   前端已兜底显示错误态，属占位演示；接入真实后端后无需改前端。
 - **控制台「设置」页**在本地 FastAPI 下可增删改照片、调整轮次；纯静态托管时自动变成只读提示。
-- **照片墙**在本地 API 可用时以 `data/photos.json` 为准；纯静态托管（GitHub Pages）下回退到 5 张内置照片。空照片清单不会误回退，会显示「还没有照片」引导去设置页。
+- **照片墙**在本地 API 可用时以 `data/photos.json` 为准；纯静态托管（GitHub Pages）下回退到 5 张内置素材（4 轮）。空照片清单不会误回退，会显示「还没有照片」引导去设置页。
+- **日记**完全离线：数据存浏览器 IndexedDB，不经过后端；换浏览器 / 清理站点数据会丢，需用导出 JSON 备份。
 
 ---
 
@@ -136,27 +139,32 @@ npm run build                 # 重新构建
 ├─ index.html                     # 入口 HTML（字体预连接 + favicon）
 ├─ src/
 │  ├─ main.tsx                    # React 挂载入口
-│  ├─ App.tsx                     # HashRouter 路由（/  /console  /skills  /photos）
+│  ├─ App.tsx                     # HashRouter 路由（/  /console  /skills  /photos  /diary）
 │  ├─ index.css                   # Tailwind + 玻璃拟态 + WarpText 撑高 + 转场遮罩
 │  ├─ warp-text.js                # WarpText 原生 ESM 模块（data-warp-text 自动初始化）
 │  ├─ vendor/ogl/                 # 本地裁剪的 OGL（WebGL 库，ESM 源码）
-│  ├─ assets/                     # 图片（技能封面 1015/1018/1039/1043、summer.jpg 等）
+│  ├─ assets/                     # 图片（技能封面、summer.jpg、photo-wall-1~5 内置照片墙素材）
 │  ├─ components/
 │  │  ├─ AccordionGallery.tsx     # GSAP 手风琴画廊组件
 │  │  ├─ AccordionGallery.css     # 组件配套 CSS
 │  │  ├─ DriftWall.tsx            # React Bits 透视照片墙（TS 移植）
 │  │  ├─ DriftWall.css            # 照片墙配套 CSS
 │  │  ├─ PhotoManager.tsx         # 照片管理面板（上传 / 替换 / 排序 / 轮次 / 删除）
-│  │  └─ PhotoManager.css         # 管理面板配套 CSS
+│  │  ├─ PhotoManager.css         # 管理面板配套 CSS
+│  │  ├─ Particles.tsx            # React Bits 星空粒子背景
+│  │  ├─ BlurText.tsx             # 逐字模糊浮现文字（motion）
+│  │  └─ ShinyText.tsx            # 流光文字
 │  ├─ hooks/usePhotos.ts          # 照片加载、超时、静态回退与重试
 │  ├─ lib/backend.ts              # API / 上传文件 URL 拼接
 │  ├─ lib/photos.ts               # 照片类型、校验、API 请求、buildWallItems
+│  ├─ lib/diary.ts                # 日记类型、IndexedDB 读写、统计、导入导出
 │  ├─ data/skills.ts              # 技能数据（脚本自动生成，勿手改）
 │  └─ pages/
 │     ├─ Home.tsx                 # 首页
 │     ├─ Console.tsx              # 控制台（设置页挂载 PhotoManager）
 │     ├─ Skills.tsx + skills.css  # 技能档案页
-│     └─ Photos.tsx + photos.css  # 照片墙独立页（DriftWall，动态照片）
+│     ├─ Photos.tsx + photos.css  # 照片墙独立页（DriftWall / GridMotion）
+│     └─ Diary.tsx + diary.css    # 日记页（Particles / 专注模式 / 标签 / 统计）
 ├─ scripts/gen-skills.mjs         # 扫描 ~/.claude/skills 重新生成技能数据
 ├─ public/                        # favicon.svg、icons.svg
 ├─ docs/CORE_FILES.md             # 核心文件现状 + 「不该犯的错」清单（维护前必读）
@@ -191,7 +199,7 @@ npm run build                 # 重新构建
 
 - `src/components/DriftWall.tsx` + `.css`：React Bits Drift Wall 的 TypeScript 移植，无额外依赖；原始素材在 `../react-bits/drift-wall/`。
 - 位置：独立全屏页 `src/pages/Photos.tsx` + `photos.css`。控制台侧边栏「照片墙」与移动端抽屉都导航到 `#/photos`，页面左上角可返回控制台。
-- 图片：`usePhotos` 从 `/api/photos` 读取；`buildWallItems` 按轮次展开，第 N 轮整体错开一位（`photos[(index + round) % photos.length]`），避免整列重复。默认 5 张种子 × 3 轮。
+- 图片：`usePhotos` 从 `/api/photos` 读取；`buildWallItems` 按轮次展开，第 N 轮整体错开一位（`photos[(index + round) % photos.length]`），避免整列重复。静态回退为 5 张内置素材 × 4 轮。
 - API 不可用（纯静态托管 / 后端未启动）时回退到 5 张内置图；API 成功但清单为空时显示空状态并引导去设置页，不会误显示内置图。
 - 响应式：≥1440px 为 6 列、≥1024px 为 5 列、≥640px 为 4 列、手机 3 列；`tileWidth` 对应 200 / 190 / 150 / 108，`gap` 16 / 10。舞台 `.photos-stage` 用 `flex:1 + min-height:0` 撑满剩余高度。
 - 视觉：全屏深色舞台 + 压暗虚化的 `summer.jpg` 氛围底 + 上下边缘渐隐；照片静止时 `dim=0.8`、蒙层 0.2，悬停恢复彩色并抬升 52px。
@@ -206,6 +214,15 @@ npm run build                 # 重新构建
 - 限制：JPEG / PNG / GIF / WebP，单张 ≤ 10 MB，最多 60 张；服务端按文件签名校验并用 UUID 命名，拒绝 SVG。
 - 静态托管：无 `POST/PATCH/DELETE` 能力，设置页显示只读提示，照片页使用内置图。
 - 后端默认只允许 loopback 客户端写入；接口与安全细节见 `../workstation/ai-workbench/README.md`。
+
+### 日记（`#/diary`）
+
+- 存储：IndexedDB `lumora.diary` / `entries`，只存在当前浏览器；支持导出 / 导入 JSON 备份。
+- 写作：标题 + 正文自动保存（600ms 防抖）、心情与标签；标签筛选；随机回顾。
+- 专注模式：隐藏页头与列表、编辑区加宽，Esc 退出；状态存 `localStorage`。
+- 统计：篇数、连续天数、今日字数；正文下方显示本轮字数与打字速度（连续输入满 2.5 秒后出现）。
+- 动效：Particles 星空背景；标题 ShinyText 流光；空状态 BlurText 逐字浮现，均遵循 `prefers-reduced-motion`（BlurText 由 `motion` 的 `MotionConfig reducedMotion="user"` 处理）。
+- 长文滚动：正文 textarea 用 `flex: 0 0 auto` 随内容增高，外层 `.diary-sheet` 负责滚动；内容变多时直接增高，避免先收起再测量导致滚动位置回到顶部。
 
 ---
 
