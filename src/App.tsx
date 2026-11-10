@@ -3,6 +3,7 @@ import Home from './pages/Home'
 import Console from './pages/Console'
 import Skills from './pages/Skills'
 import Photos from './pages/Photos'
+import Diary from './pages/Diary'
 
 function App() {
   return (
@@ -12,6 +13,7 @@ function App() {
         <Route path="/console" element={<Console />} />
         <Route path="/skills" element={<Skills />} />
         <Route path="/photos" element={<Photos />} />
+        <Route path="/diary" element={<Diary />} />
       </Routes>
     </HashRouter>
   )
