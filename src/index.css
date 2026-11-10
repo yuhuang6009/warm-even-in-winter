@@ -38,6 +38,9 @@ body {
   mask-composite: exclude;
   pointer-events: none;
 }
+.liquid-glass--plain::before {
+  display: none;
+}
 
 /* 控制台：更强的玻璃面板（浮于背景图之上，透过玻璃仍可见图） */
 .glass-panel {

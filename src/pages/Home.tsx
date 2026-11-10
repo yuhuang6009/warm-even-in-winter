@@ -210,7 +210,9 @@ function Home() {
           </span>
 
           <div
-            className="hidden md:flex items-center liquid-glass rounded-full px-2 py-2 gap-1"
+            className={`hidden md:flex items-center liquid-glass rounded-full px-2 py-2 gap-1${
+              hasPortfolioBackend ? '' : ' liquid-glass--plain'
+            }`}
             style={UI_FONT}
           >
             {navLinks.map((link) => (
