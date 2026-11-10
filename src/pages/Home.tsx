@@ -170,11 +170,11 @@ function Home() {
   const navLinks = hasPortfolioBackend
     ? [
         { label: '作品集', href: `${BACKEND}/portfolio` },
-        { label: '工作台', href: '#/console' },
+        { label: '控制台', href: '#/console' },
       ]
     : [
         { label: '作品集', href: '#/skills' },
-        { label: '工作台', href: '#/console' },
+        { label: '控制台', href: '#/console' },
       ]
 
   // 本地后端可用时，「进入工作台」回到完整工作台；纯静态托管下进 React 控制台
