@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Images, LayoutDashboard, Package, Settings, LogOut, Menu, X } from 'lucide-react'
+import { Images, LayoutDashboard, NotebookPen, Package, Settings, LogOut, Menu, X } from 'lucide-react'
 
 import summerBg from '../assets/summer.jpg'
 import PhotoManager from '../components/PhotoManager'
@@ -8,12 +8,13 @@ import PhotoManager from '../components/PhotoManager'
 const UI_FONT = { fontFamily: "'system-ui', sans-serif" }
 
 type Tab = 'dashboard' | 'settings'
-type NavItem = { id: Tab | 'skills' | 'photos'; label: string; icon: typeof LayoutDashboard }
+type NavItem = { id: Tab | 'skills' | 'photos' | 'diary'; label: string; icon: typeof LayoutDashboard }
 
 const NAV: NavItem[] = [
   { id: 'dashboard', label: '仪表盘', icon: LayoutDashboard },
   { id: 'skills', label: '我的Skills', icon: Package },
   { id: 'photos', label: '照片墙', icon: Images },
+  { id: 'diary', label: '日记', icon: NotebookPen },
   { id: 'settings', label: '设置', icon: Settings },
 ]
 
@@ -40,7 +41,7 @@ function Console() {
   }
 
   const switchTab = (t: NavItem['id']) => {
-    if (t === 'skills' || t === 'photos') {
+    if (t === 'skills' || t === 'photos' || t === 'diary') {
       setMenuOpen(false)
       navigate(`/${t}`)
       return
