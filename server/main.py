@@ -1024,6 +1024,21 @@ def favicon():
     return FileResponse(LUMORA_DIST / "favicon.svg")
 
 
+@app.get("/icon-192.png")
+def icon_192():
+    return FileResponse(LUMORA_DIST / "icon-192.png")
+
+
+@app.get("/icon-512.png")
+def icon_512():
+    return FileResponse(LUMORA_DIST / "icon-512.png")
+
+
+@app.get("/apple-touch-icon.png")
+def apple_touch_icon():
+    return FileResponse(LUMORA_DIST / "apple-touch-icon.png")
+
+
 # 通用静态资源（css / js / 图片等）
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
