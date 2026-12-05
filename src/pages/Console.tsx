@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
+  FlaskConical,
   Images,
   LayoutDashboard,
   NotebookPen,
@@ -22,13 +23,18 @@ import './console.css'
 const UI_FONT = { fontFamily: "'system-ui', sans-serif" }
 
 type Tab = 'dashboard' | 'settings'
-type NavItem = { id: Tab | 'skills' | 'photos' | 'diary'; label: string; icon: typeof LayoutDashboard }
+type NavItem = {
+  id: Tab | 'skills' | 'photos' | 'diary' | 'lab'
+  label: string
+  icon: typeof LayoutDashboard
+}
 
 const NAV: NavItem[] = [
   { id: 'dashboard', label: '仪表盘', icon: LayoutDashboard },
   { id: 'skills', label: '我的Skills', icon: Package },
   { id: 'photos', label: '照片墙', icon: Images },
   { id: 'diary', label: '日记', icon: NotebookPen },
+  { id: 'lab', label: 'AI 实验室', icon: FlaskConical },
   { id: 'settings', label: '设置', icon: Settings },
 ]
 
@@ -62,7 +68,7 @@ function Console() {
   }
 
   const switchTab = (t: NavItem['id']) => {
-    if (t === 'skills' || t === 'photos' || t === 'diary') {
+    if (t === 'skills' || t === 'photos' || t === 'diary' || t === 'lab') {
       setMenuOpen(false)
       navigate(`/${t}`)
       return
