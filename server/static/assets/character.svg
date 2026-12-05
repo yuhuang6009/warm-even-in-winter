@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" width="400" height="520">
+  <!-- 插画占位图：把通义万相生成的图命名为 character.png 放进本文件夹即可自动替换 -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF3E2"/>
+      <stop offset="0.55" stop-color="#FBE3DC"/>
+      <stop offset="1" stop-color="#F8CFC9"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 背景 -->
+  <rect width="400" height="520" rx="24" fill="url(#bg)"/>
+
+  <!-- 虚线手绘框 -->
+  <rect x="18" y="18" width="364" height="484" rx="20" fill="none"
+        stroke="#D4883A" stroke-width="3" stroke-dasharray="12 8" stroke-linecap="round" opacity="0.6"/>
+
+  <!-- 小星星装饰 -->
+  <text x="52" y="72" font-size="26" fill="#E8A04C">✦</text>
+  <text x="330" y="100" font-size="20" fill="#F2A9A2">✧</text>
+  <text x="60" y="440" font-size="20" fill="#F2A9A2">❀</text>
+  <text x="322" y="452" font-size="24" fill="#E8A04C">✦</text>
+
+  <!-- Q版小脸 -->
+  <g>
+    <!-- 头发 -->
+    <circle cx="200" cy="215" r="98" fill="#8A6A55"/>
+    <!-- 脸 -->
+    <circle cx="200" cy="228" r="82" fill="#FFE9D6"/>
+    <!-- 刘海 -->
+    <path d="M118 210 Q130 150 200 148 Q270 150 282 210 Q250 178 200 180 Q150 178 118 210 Z" fill="#8A6A55"/>
+    <!-- 眼睛 -->
+    <ellipse cx="168" cy="238" rx="9" ry="14" fill="#5B4A3F"/>
+    <ellipse cx="232" cy="238" rx="9" ry="14" fill="#5B4A3F"/>
+    <circle cx="171" cy="233" r="3" fill="#fff"/>
+    <circle cx="235" cy="233" r="3" fill="#fff"/>
+    <!-- 腮红 -->
+    <ellipse cx="148" cy="262" rx="13" ry="7" fill="#F8C8C4" opacity="0.9"/>
+    <ellipse cx="252" cy="262" rx="13" ry="7" fill="#F8C8C4" opacity="0.9"/>
+    <!-- 嘴巴 -->
+    <path d="M188 268 Q200 278 212 268" stroke="#5B4A3F" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <!-- 呆毛 -->
+    <path d="M200 118 Q206 92 226 88" stroke="#8A6A55" stroke-width="7" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- 提示文字 -->
+  <text x="200" y="380" text-anchor="middle" font-size="24" fill="#B07A45"
+        font-family="'ZCOOL KuaiLe','Noto Sans SC',sans-serif">插画占位中…</text>
+  <text x="200" y="416" text-anchor="middle" font-size="14" fill="#A08A76"
+        font-family="'Noto Sans SC',sans-serif">把通义万相生成的图命名为</text>
+  <text x="200" y="440" text-anchor="middle" font-size="14" fill="#A08A76"
+        font-family="'Noto Sans SC',sans-serif">character.png 放进 assets 即可 ✦</text>
+</svg>

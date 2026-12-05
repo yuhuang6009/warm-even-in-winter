@@ -6,9 +6,9 @@
 
 **线上地址：<https://yuhuang6009.github.io/warm-even-in-winter/>**
 
-> ℹ️ 本仓库只负责整站的**前端 SPA**。整站由三部分组成：本仓库（首页 / 控制台 / 技能档案 / 照片墙 / 日记）、
-> 独立作品集仓库 [`anime-portfolio`](https://github.com/yuhuang6009/anime-portfolio)，以及带 FastAPI 的
-> [`AI-Workbench`](https://github.com/yuhuang6009/AI-Workbench)。三者的历史关系与当前整合版见「仓库关系」。
+> ℹ️ 本仓库现在是整站的**单仓库源码**：前端 SPA 在根目录，FastAPI 后端与作品集 / Workbench
+> 整合版在 `server/`。`anime-portfolio` 与 `AI-Workbench` 是历史独立仓库，保留作参考；
+> GitHub Pages 只发布前端 `dist/`，后端需要单独部署。
 
 ---
 
@@ -16,22 +16,22 @@
 
 | 部分 | 内容 | 技术栈 | 代码位置 | 线上状态 |
 | --- | --- | --- | --- | --- |
-| ① **前端首页 SPA** | 首页 / 控制台 / 技能档案 / 照片墙 / 日记 | React 18 + Vite + TS | **本仓库** | ✅ 已上线 |
-| ② **作品集站** | `/portfolio`、项目页、小暖聊天 | FastAPI + 原生 JS/CSS | 独立仓库 `anime-portfolio`；当前较新的整合版在 `AI-Workbench/static/portfolio` | ⬜ 未部署 |
-| ③ **Workbench** | `/workbench`、天气 / 算力 / 计划 | FastAPI + 原生 JS/CSS | `AI-Workbench` 仓库 | ⬜ 未部署 |
+| ① **前端首页 SPA** | 首页 / 控制台 / 技能档案 / 照片墙 / 日记 | React 18 + Vite + TS | **本仓库根目录** | ✅ 已上线 |
+| ② **作品集站** | `/portfolio`、项目页、小暖聊天 | FastAPI + 原生 JS/CSS | `server/static/portfolio` | ⬜ 未部署 |
+| ③ **Workbench** | `/workbench`、天气 / 算力 / 计划 | FastAPI + 原生 JS/CSS | `server/static/workbench` | ⬜ 未部署 |
 
 ### 仓库关系（重要）
 
-- `anime-portfolio` 是 **2026-08-03 的早期独立版**，路由为 `/`、`/projects`、`/chat`，聊天接口为 `/api/chat`。
-- `AI-Workbench` 在 **2026-08-24 的「三站合一」提交**中把作品集整合到 `/portfolio` 下，新增 `portfolio.css`、统一导航与转场，聊天接口改为 `/api/chat/xiaonuan`，`data/projects.json` 也更新为当前项目列表。
-- 因此**当前更完整的作品集版本在 `AI-Workbench/static/portfolio`**；迁移或同步时以整合版为准，不要用旧的独立版覆盖它。
-- 本地开发目录常见布局：`lumora/`（本仓库）、`workstation/ai-workbench/`（AI-Workbench + FastAPI）、`anime-portfolio/`（历史独立版，可能未 checkout）。**不要因为本地文件夹叫 `ai-workbench` 就认为它就是整站后端**——它同时含有一份作品集副本。
+- 本仓库已在 `server/` 中包含完整后端：来自 `AI-Workbench` **2026-08-24 的「三站合一」整合版**，包含 `/portfolio`、`/workbench` 与全部 API。
+- `anime-portfolio` 是 **2026-08-03 的早期独立版**，路由为 `/`、`/projects`、`/chat`，聊天接口为 `/api/chat`；保留作历史参考。
+- `AI-Workbench` 仍保留为独立的 Workbench 版本；本仓库 `server/` 是当前完整的整合源码。
+- 本地开发目录常见布局：`lumora/`（本仓库，含 `server/`）、`workstation/ai-workbench/`（历史后端副本）、`anime-portfolio/`（历史独立版）。**不要因为本地文件夹叫 `ai-workbench` 就认为它就是唯一后端**——当前 canonical 后端在 `server/`。
 
 本仓库的构建产物 `dist/` 有两条使用路径：
 
-- **GitHub Pages**：直接发布 `dist/`（当前线上方式）。
-- **本地完整架构**：由 `AI-Workbench` 的 FastAPI 托管为 `/`，前端与后端通过
-  `VITE_BACKEND_URL` 环境变量拼接（见「构建与部署」）。
+- **GitHub Pages**：只发布 `dist/`（当前线上方式）。
+- **本地 / 自托管完整架构**：由 `server/` 的 FastAPI 托管 `dist/` 以及作品集、Workbench 与 API；
+  启动方式见「本地开发」与 `server/README.md`。
 
 ---
 
@@ -77,6 +77,19 @@ npm run build      # 类型检查 + 生产构建 → dist/
 npm run preview    # 本地预览构建产物（默认 http://localhost:4173）
 ```
 
+### 完整站（前端 + 后端）
+
+```bash
+npm run build
+cd server
+python -m venv .venv
+./.venv/Scripts/pip install -r requirements.txt   # Windows
+./.venv/Scripts/python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+Windows 也可以双击 `server/start.bat`；它会创建 venv、启动服务并打开 `http://127.0.0.1:8000/`。
+后端细节见 `server/README.md`。
+
 ---
 
 ## 五、构建与部署
@@ -112,6 +125,21 @@ VITE_BACKEND_URL=https://你的后端域名 npm run build
 ```
 
 （在 GitHub Actions 里则加为该 job 的 `env`。）
+
+### Docker（SPA + FastAPI 单镜像）
+
+仓库根目录的 `Dockerfile` 会先构建前端，再把 `dist/` 与 `server/` 一起打进镜像：
+
+```bash
+docker build -t warm-even-in-winter .
+docker run --rm -p 8000:8000 \
+  --env-file server/.env \
+  -v "$PWD/server/data:/app/server/data" \
+  warm-even-in-winter
+```
+
+`.env`、照片和 AI Lab 的 venv 不会进入镜像；运行时通过 volume 挂载 `server/data/` 持久化照片与用量。
+容器内没有 ManimGX 环境，`/api/lab` 会返回不可用（AI Lab 设计为本地功能）。
 
 ---
 
@@ -181,11 +209,19 @@ npm run build                 # 重新构建
 │     ├─ Skills.tsx + skills.css  # 技能档案页
 │     ├─ Photos.tsx + photos.css  # 照片墙独立页（DriftWall / GridMotion）
 │     └─ Diary.tsx + diary.css    # 日记页（Particles / 专注模式 / 标签 / 统计）
+├─ server/                        # FastAPI 后端（作品集 / Workbench / 全部 API）
+│  ├─ main.py
+│  ├─ static/portfolio            # 作品集整合版（/portfolio）
+│  ├─ static/workbench            # Workbench（/workbench）
+│  ├─ data/                       # 运行时数据（.env/照片/用量均 gitignore）
+│  └─ README.md                   # 后端启动、配置与部署
+├─ lab-manimgx/                   # 本地 ManimGX 实验环境（.venv 与输出 gitignore）
+├─ Dockerfile                     # SPA + FastAPI 单镜像部署
 ├─ scripts/gen-skills.mjs         # 扫描 ~/.claude/skills 重新生成技能数据
 ├─ public/                        # favicon.svg、icons.svg
 ├─ docs/CORE_FILES.md             # 核心文件现状 + 「不该犯的错」清单（维护前必读）
 ├─ REACT_BITS_NOTES.md            # React Bits 组件移植笔记（必读）
-└─ .github/workflows/deploy.yml   # GitHub Pages 自动部署
+└─ .github/workflows/deploy.yml   # GitHub Pages 自动部署（只发布 dist/）
 ```
 
 ---
@@ -250,10 +286,10 @@ npm run build                 # 重新构建
 
 ## 十、相关仓库与文档
 
-- **作品集独立仓库**：[`yuhuang6009/anime-portfolio`](https://github.com/yuhuang6009/anime-portfolio)
-  —— 2026-08-03 的早期独立版；较新的整合版在 `AI-Workbench/static/portfolio`
-- **Workbench / 整合版后端**：[`yuhuang6009/AI-Workbench`](https://github.com/yuhuang6009/AI-Workbench)
-  —— FastAPI（Workbench + `/portfolio` 整合版 + 全部 API）
+- **作品集历史仓库**：[`yuhuang6009/anime-portfolio`](https://github.com/yuhuang6009/anime-portfolio)
+  —— 2026-08-03 的早期独立版，保留作历史参考；当前整合版在本仓库 `server/static/portfolio`
+- **Workbench 历史仓库**：[`yuhuang6009/AI-Workbench`](https://github.com/yuhuang6009/AI-Workbench)
+  —— 独立 Workbench 版本；当前完整后端在本仓库 `server/`
 - **`docs/CORE_FILES.md`** —— 核心文件现状 + 「不该犯的错」清单（维护网站前建议先读）
 - **`REACT_BITS_NOTES.md`** —— React Bits 组件移植踩坑记录（WarpText + DriftWall）与验证方法论
 - **`../react-bits/drift-wall/`** —— Drift Wall 原始源码 / CSS / AI 提示词 / 许可证 / 中文接入说明（可复用素材）

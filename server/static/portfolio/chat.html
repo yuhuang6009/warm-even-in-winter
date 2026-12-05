@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-site="portfolio">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>冬だが暖かい · AI 聊天</title>
+  <link rel="preconnect" href="https://fonts.loli.net">
+  <link href="https://fonts.loli.net/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/portfolio.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="/portfolio">冬だが暖かい<span class="logo-star">✦</span></a>
+    <nav class="nav">
+      <a href="/portfolio" class="nav-link">首页<span class="nav-jp">ホーム</span></a>
+      <a href="/portfolio/projects" class="nav-link">项目<span class="nav-jp">プロジェクト</span></a>
+      <a href="/portfolio/chat" class="nav-link active">AI 聊天<span class="nav-jp">チャット</span></a>
+    </nav>
+  </header>
+
+  <!-- Galgame 风格聊天舞台 -->
+  <main class="chat-stage">
+    <!-- 左侧：看板娘立绘 -->
+    <div class="chat-character">
+      <div class="character-frame">
+        <img src="/static/assets/character.png" alt="小暖立绘"
+             onerror="this.onerror=null;this.src='/static/assets/character.svg'">
+      </div>
+      <div class="character-tag">小暖<span class="character-tag-jp">こだん</span></div>
+    </div>
+
+    <!-- 右侧：对话区 -->
+    <div class="chat-panel">
+      <div id="messages" class="messages"><!-- chat.js 渲染消息 --></div>
+
+      <form id="chat-form" class="chat-input-row" autocomplete="off">
+        <input id="chat-input" type="text" maxlength="500"
+               placeholder="和小暖说点什么吧…（Enter 发送）" required>
+        <button type="submit" class="send-btn" id="send-btn">送信 ✦</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="/static/js/portfolio/main.js"></script>
+  <script src="/static/js/portfolio/chat.js"></script>
+</body>
+</html>

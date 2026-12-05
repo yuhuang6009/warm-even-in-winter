@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-site="workbench" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Workbench · 进入</title>
+  <link rel="preconnect" href="https://fonts.loli.net">
+  <link href="https://fonts.loli.net/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/workbench.css">
+</head>
+<body class="launcher-body">
+  <!-- 全站转场遮罩 -->
+  <div id="pg-transition"></div>
+
+  <!-- 统一顶部导航 -->
+  <header class="topnav">
+    <div class="topnav-pill">
+      <a class="topnav-logo" href="/">AI Workbench<span class="logo-star">✦</span></a>
+      <nav class="topnav-links" id="topnav-links" aria-label="站点导航">
+        <a class="topnav-link" href="/">首页</a>
+        <a class="topnav-link" href="/portfolio">作品集</a>
+        <a class="topnav-link active" href="/workbench">工作台</a>
+      </nav>
+      <a class="topnav-cta" href="/workbench/app">进入工作台 ⚡</a>
+      <button class="topnav-burger" id="topnav-burger" aria-label="打开菜单">☰</button>
+    </div>
+  </header>
+
+  <!-- 全屏背景视频（静音循环） -->
+  <video id="bg-video" class="bg-video" autoplay muted loop playsinline
+         poster="/static/assets/video.mp4">
+    <source src="/static/assets/video.mp4" type="video/mp4">
+    你的浏览器不支持视频播放，请升级浏览器。
+  </video>
+  <div class="launcher-overlay"></div>
+
+  <!-- 中央内容 -->
+  <div class="launcher-content">
+    <p class="launcher-kicker">✦ AI DRIVEN WORKSPACE ✦</p>
+    <h1 class="launcher-title">AI <span class="grad-text">Workbench</span></h1>
+    <p class="launcher-sub">天气 · 算力 · 计划 · 助理 —— 一切尽在掌握</p>
+    <button id="enter-btn" class="btn-glow">
+      <span class="btn-glow-inner">✦ 进入工作台</span>
+    </button>
+  </div>
+
+  <!-- 底部提示 -->
+  <div class="launcher-hint">
+    <span class="scroll-dot"></span>
+    点击进入工作台
+  </div>
+
+  <script src="/static/js/transition.js"></script>
+  <script src="/static/js/workbench/theme.js"></script>
+  <script src="/static/js/workbench/launcher.js"></script>
+</body>
+</html>

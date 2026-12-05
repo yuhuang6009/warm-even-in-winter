@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+scenes/*.mp4
+scenes/*.png
+scenes/*.srt
