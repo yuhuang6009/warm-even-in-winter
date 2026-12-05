@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { toast } from 'sonner'
 import {
   ArrowLeft,
   Download,
@@ -13,7 +14,6 @@ import {
   Plus,
   Shuffle,
   Trash2,
-  X,
 } from 'lucide-react'
 
 import BlurText from '../components/BlurText'
@@ -62,13 +62,13 @@ function previewOf(entry: DiaryEntry): string {
 
 function Diary() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [entries, setEntries] = useState<DiaryEntry[]>([])
   const [draft, setDraft] = useState<DiaryEntry | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [status, setStatus] = useState<SaveStatus>('idle')
   const [savedAt, setSavedAt] = useState<number | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
   const [mobileEditing, setMobileEditing] = useState(false)
   const [focusMode, setFocusMode] = useState(
     () => localStorage.getItem('lumora.diary.focus') === '1',
@@ -85,6 +85,7 @@ function Diary() {
   const fileRef = useRef<HTMLInputElement>(null)
   const saveTimer = useRef<number | undefined>(undefined)
   const typingRef = useRef({ entryId: '', lastAt: 0, chars: 0, activeMs: 0 })
+  const handledNewParam = useRef<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -107,12 +108,6 @@ function Diary() {
       cancelled = true
     }
   }, [])
-
-  useEffect(() => {
-    if (!notice) return
-    const timer = window.setTimeout(() => setNotice(null), 4000)
-    return () => window.clearTimeout(timer)
-  }, [notice])
 
   useEffect(() => {
     const el = bodyRef.current
@@ -176,7 +171,7 @@ function Diary() {
       setStatus('saved')
     } catch (error) {
       setStatus('dirty')
-      setNotice(error instanceof Error ? error.message : '保存失败')
+      toast.error(error instanceof Error ? error.message : '保存失败')
     }
   }, [])
 
@@ -247,6 +242,18 @@ function Diary() {
     window.setTimeout(() => bodyRef.current?.focus(), 30)
   }, [flush])
 
+  useEffect(() => {
+    if (loading) return
+    const flag = searchParams.get('new')
+    if (flag === '1' && handledNewParam.current !== '1') {
+      handledNewParam.current = '1'
+      startNew()
+      setSearchParams({}, { replace: true })
+      return
+    }
+    if (flag !== '1') handledNewParam.current = null
+  }, [loading, searchParams, setSearchParams, startNew])
+
   const toggleFocus = useCallback(() => {
     const next = !focusMode
     setFocusMode(next)
@@ -261,7 +268,6 @@ function Diary() {
   const handleDelete = useCallback(async () => {
     const current = draftRef.current
     if (!current) return
-    if (!window.confirm('删除这篇日记？此操作无法撤销。')) return
     try {
       await deleteEntry(current.id)
       const rows = await listEntries()
@@ -272,9 +278,31 @@ function Diary() {
       setStatus('idle')
       setSavedAt(null)
       if (!next) setMobileEditing(false)
-      setNotice('已删除')
+      toast.success('日记已删除', {
+        description: current.title.trim() || '未命名日记',
+        duration: 8000,
+        action: {
+          label: '撤销',
+          onClick: () => {
+            void (async () => {
+              try {
+                await saveEntry(current)
+                const restored = await listEntries()
+                setEntries(restored)
+                draftRef.current = current
+                setDraft(current)
+                setStatus('saved')
+                setSavedAt(Date.now())
+                toast.success('已恢复')
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : '恢复失败')
+              }
+            })()
+          },
+        },
+      })
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : '删除失败')
+      toast.error(error instanceof Error ? error.message : '删除失败')
     }
   }, [])
 
@@ -290,9 +318,9 @@ function Diary() {
     try {
       const rows = await listEntries()
       downloadJson(`lumora-diary-${dateKey()}.json`, exportEntries(rows))
-      setNotice(`已导出 ${rows.length} 篇日记`)
+      toast.success(`已导出 ${rows.length} 篇日记`)
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : '导出失败')
+      toast.error(error instanceof Error ? error.message : '导出失败')
     }
   }, [flush])
 
@@ -309,13 +337,13 @@ function Diary() {
           draftRef.current = rows[0]
           setDraft(rows[0])
         }
-        setNotice(
+        toast.success(
           `导入完成：新增 ${result.added} 篇，更新 ${result.updated} 篇${
             result.skipped ? `，跳过 ${result.skipped} 条` : ''
           }`,
         )
       } catch (error) {
-        setNotice(error instanceof Error ? error.message : '导入失败')
+        toast.error(error instanceof Error ? error.message : '导入失败')
       }
     },
     [],
@@ -662,15 +690,6 @@ function Diary() {
           )}
         </main>
       </div>
-
-      {notice && (
-        <div className="diary-notice" style={UI_FONT} role="status">
-          <span>{notice}</span>
-          <button type="button" onClick={() => setNotice(null)} aria-label="关闭提示">
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
 
       <input
         ref={fileRef}

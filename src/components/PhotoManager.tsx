@@ -1,4 +1,5 @@
 import { useRef, useState, type ChangeEvent, type DragEvent } from 'react'
+import { toast } from 'sonner'
 import {
   AlertCircle,
   ArrowDown,
@@ -156,7 +157,8 @@ function PhotoManager() {
     try {
       const next = await action()
       applyState(next)
-      setStatus({ kind: 'success', text: success })
+      setStatus(null)
+      toast.success(success)
     } catch (err) {
       setStatus({
         kind: 'error',
@@ -208,10 +210,8 @@ function PhotoManager() {
         uploaded += 1
         applyState(latest)
       }
-      setStatus({
-        kind: 'success',
-        text: `已添加 ${uploaded} 张照片${skipped > 0 ? `，跳过 ${skipped} 张` : ''}`,
-      })
+      setStatus(null)
+      toast.success(`已添加 ${uploaded} 张照片${skipped > 0 ? `，跳过 ${skipped} 张` : ''}`)
     } catch (err) {
       if (latest) applyState(latest)
       setStatus({

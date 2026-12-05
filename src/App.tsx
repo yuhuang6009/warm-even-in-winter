@@ -1,4 +1,6 @@
 import { HashRouter, Routes, Route } from 'react-router-dom'
+import { Toaster } from 'sonner'
+import CommandPalette from './components/CommandPalette'
 import Home from './pages/Home'
 import Console from './pages/Console'
 import Skills from './pages/Skills'
@@ -8,6 +10,7 @@ import Diary from './pages/Diary'
 function App() {
   return (
     <HashRouter>
+      <CommandPalette />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/console" element={<Console />} />
@@ -15,6 +18,12 @@ function App() {
         <Route path="/photos" element={<Photos />} />
         <Route path="/diary" element={<Diary />} />
       </Routes>
+      <Toaster
+        position="bottom-right"
+        closeButton={false}
+        visibleToasts={3}
+        toastOptions={{ className: 'lumora-toast', duration: 4200 }}
+      />
     </HashRouter>
   )
 }
