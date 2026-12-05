@@ -88,7 +88,8 @@ python -m venv .venv
 ./.venv/Scripts/python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-Windows 也可以双击 `server/start.bat`；它会创建 venv、启动服务并打开 `http://127.0.0.1:8000/`。
+Windows 一键启动：双击仓库根目录的 `start.bat`。它会自动构建前端、创建后端 venv、启动
+`http://127.0.0.1:8000/` 并打开浏览器。只想启动后端时也可以双击 `server/start.bat`。
 后端细节见 `server/README.md`。
 
 ---
