@@ -6,8 +6,9 @@
 
 **线上地址：<https://yuhuang6009.github.io/warm-even-in-winter/>**
 
-> ⚠️ 本仓库只装「三站合一」中的**前端首页 SPA**。完整的网站还包含一个 FastAPI 后端，
-> 在独立仓库 [`yuhuang6009/AI-Workbench`](https://github.com/yuhuang6009/AI-Workbench)。
+> ℹ️ 本仓库只负责整站的**前端 SPA**。整站由三部分组成：本仓库（首页 / 控制台 / 技能档案 / 照片墙 / 日记）、
+> 独立作品集仓库 [`anime-portfolio`](https://github.com/yuhuang6009/anime-portfolio)，以及带 FastAPI 的
+> [`AI-Workbench`](https://github.com/yuhuang6009/AI-Workbench)。三者的历史关系与当前整合版见「仓库关系」。
 
 ---
 
@@ -16,11 +17,21 @@
 | 部分 | 内容 | 技术栈 | 代码位置 | 线上状态 |
 | --- | --- | --- | --- | --- |
 | ① **前端首页 SPA** | 首页 / 控制台 / 技能档案 / 照片墙 / 日记 | React 18 + Vite + TS | **本仓库** | ✅ 已上线 |
-| ② **作品集站** | `/portfolio`、项目页、小暖聊天 | FastAPI + 原生 JS/CSS | `AI-Workbench` 仓库 | ⬜ 未部署 |
+| ② **作品集站** | `/portfolio`、项目页、小暖聊天 | FastAPI + 原生 JS/CSS | 独立仓库 `anime-portfolio`；当前较新的整合版在 `AI-Workbench/static/portfolio` | ⬜ 未部署 |
 | ③ **Workbench** | `/workbench`、天气 / 算力 / 计划 | FastAPI + 原生 JS/CSS | `AI-Workbench` 仓库 | ⬜ 未部署 |
 
-本仓库的构建产物 `dist/` 在完整架构下会被 FastAPI 托管为 `/`，两个部分通过
-`VITE_BACKEND_URL` 环境变量拼接（见「构建与部署」）。
+### 仓库关系（重要）
+
+- `anime-portfolio` 是 **2026-08-03 的早期独立版**，路由为 `/`、`/projects`、`/chat`，聊天接口为 `/api/chat`。
+- `AI-Workbench` 在 **2026-08-24 的「三站合一」提交**中把作品集整合到 `/portfolio` 下，新增 `portfolio.css`、统一导航与转场，聊天接口改为 `/api/chat/xiaonuan`，`data/projects.json` 也更新为当前项目列表。
+- 因此**当前更完整的作品集版本在 `AI-Workbench/static/portfolio`**；迁移或同步时以整合版为准，不要用旧的独立版覆盖它。
+- 本地开发目录常见布局：`lumora/`（本仓库）、`workstation/ai-workbench/`（AI-Workbench + FastAPI）、`anime-portfolio/`（历史独立版，可能未 checkout）。**不要因为本地文件夹叫 `ai-workbench` 就认为它就是整站后端**——它同时含有一份作品集副本。
+
+本仓库的构建产物 `dist/` 有两条使用路径：
+
+- **GitHub Pages**：直接发布 `dist/`（当前线上方式）。
+- **本地完整架构**：由 `AI-Workbench` 的 FastAPI 托管为 `/`，前端与后端通过
+  `VITE_BACKEND_URL` 环境变量拼接（见「构建与部署」）。
 
 ---
 
@@ -79,6 +90,9 @@ push main → npm ci → npm run build → 上传 dist/ → deploy-pages
 ```
 
 **改仓库名不需要重新配置**：`vite.config.ts` 里 `base: './'` 是相对路径，产物在任何子目录下都能跑。
+
+> GitHub Pages 只能托管静态前端；FastAPI 后端（作品集 / Workbench / 照片 API）需要独立部署环境
+> （Render / Fly.io / Docker / VPS 等）。前后端分离时，构建前端需按下方「接入后端时」注入后端地址。
 
 ### 手动 / 其他平台
 
@@ -236,8 +250,10 @@ npm run build                 # 重新构建
 
 ## 十、相关仓库与文档
 
-- **后端仓库**：[`yuhuang6009/AI-Workbench`](https://github.com/yuhuang6009/AI-Workbench)
-  —— FastAPI 后端（作品集站 + Workbench + 全部 API）
+- **作品集独立仓库**：[`yuhuang6009/anime-portfolio`](https://github.com/yuhuang6009/anime-portfolio)
+  —— 2026-08-03 的早期独立版；较新的整合版在 `AI-Workbench/static/portfolio`
+- **Workbench / 整合版后端**：[`yuhuang6009/AI-Workbench`](https://github.com/yuhuang6009/AI-Workbench)
+  —— FastAPI（Workbench + `/portfolio` 整合版 + 全部 API）
 - **`docs/CORE_FILES.md`** —— 核心文件现状 + 「不该犯的错」清单（维护网站前建议先读）
 - **`REACT_BITS_NOTES.md`** —— React Bits 组件移植踩坑记录（WarpText + DriftWall）与验证方法论
 - **`../react-bits/drift-wall/`** —— Drift Wall 原始源码 / CSS / AI 提示词 / 许可证 / 中文接入说明（可复用素材）
