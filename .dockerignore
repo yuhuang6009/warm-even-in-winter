@@ -1,0 +1,14 @@
+.git
+node_modules
+dist
+server/.venv
+server/.env
+server/data/photos
+server/data/photos.json
+server/data/usage.json
+server/data/early-access.json
+server/static/assets/video.mp4
+lab-manimgx/.venv
+lab-manimgx/scenes/*.mp4
+lab-manimgx/scenes/*.png
+*.log

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-site="portfolio">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>冬だが暖かい · 项目</title>
+  <link rel="preconnect" href="https://fonts.loli.net">
+  <link href="https://fonts.loli.net/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/portfolio.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="/portfolio">冬だが暖かい<span class="logo-star">✦</span></a>
+    <nav class="nav">
+      <a href="/portfolio" class="nav-link">首页<span class="nav-jp">ホーム</span></a>
+      <a href="/portfolio/projects" class="nav-link active">项目<span class="nav-jp">プロジェクト</span></a>
+      <a href="/portfolio/chat" class="nav-link">AI 聊天<span class="nav-jp">チャット</span></a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <div class="page-head">
+      <h1 class="page-title">プロジェクト</h1>
+      <p class="page-sub">做过的小东西们 ✦ 每一个都藏着一段学习时光</p>
+    </div>
+
+    <!-- 卡片由 projects.js 从 /api/projects 动态渲染 -->
+    <div id="project-grid" class="project-grid">
+      <p class="loading">加载中…喵？</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    © 2026 冬だが暖かい · made with ♥ and FastAPI
+  </footer>
+
+  <script src="/static/js/portfolio/main.js"></script>
+  <script src="/static/js/portfolio/projects.js"></script>
+</body>
+</html>

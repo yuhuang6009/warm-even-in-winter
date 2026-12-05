@@ -1,0 +1,90 @@
+[
+  {
+    "id": 1,
+    "title": "AI-Workbench",
+    "subtitle": "JavaScript Project",
+    "emoji": "✨",
+    "description": "一个带「元气 AI 同事」的本地工作台：**聊天 + 天气 + 每日计划 + Token 用量**。",
+    "tags": [
+      "JavaScript",
+      "CSS",
+      "Python"
+    ],
+    "link": "https://github.com/yuhuang6009/AI-Workbench",
+    "color": "amber"
+  },
+  {
+    "id": 2,
+    "title": "ai-partner",
+    "subtitle": "Python Project",
+    "emoji": "🐍",
+    "description": "Streamlit + DeepSeek 的 AI 智能伴侣，支持多会话与本地持久化",
+    "tags": [
+      "Python"
+    ],
+    "link": "https://github.com/yuhuang6009/ai-partner",
+    "color": "pink"
+  },
+  {
+    "id": 3,
+    "title": "my-learning",
+    "subtitle": "Python Project",
+    "emoji": "🐍",
+    "description": "Python学习项目",
+    "tags": [
+      "Python"
+    ],
+    "link": "https://github.com/yuhuang6009/my-learning",
+    "color": "cream"
+  },
+  {
+    "id": 4,
+    "title": "Python-AI-",
+    "subtitle": "Python Project",
+    "emoji": "🐍",
+    "description": "Day 1-5 → Python 基础（01-87） ← 快速过，你有C基础 Day 6-12 → AI应用（88-119） ← 核心！慢慢看，跟着敲 Day…",
+    "tags": [
+      "Python"
+    ],
+    "link": "https://github.com/yuhuang6009/Python-AI-",
+    "color": "amber"
+  },
+  {
+    "id": 5,
+    "title": "anime-portfolio",
+    "subtitle": "CSS Project",
+    "emoji": "🎨",
+    "description": "日漫风个人作品集 + AI 看板娘聊天机器人",
+    "tags": [
+      "CSS",
+      "Python",
+      "HTML"
+    ],
+    "link": "https://github.com/yuhuang6009/anime-portfolio",
+    "color": "pink"
+  },
+  {
+    "id": 6,
+    "title": "fastapi-demo",
+    "subtitle": "Python Project",
+    "emoji": "🐍",
+    "description": "FastAPI 学习与实战项目 - 基础路由、请求参数、后续扩展",
+    "tags": [
+      "Python"
+    ],
+    "link": "https://github.com/yuhuang6009/fastapi-demo",
+    "color": "cream"
+  },
+  {
+    "id": 7,
+    "title": "my-first-repo",
+    "subtitle": "Python Project",
+    "emoji": "🐍",
+    "description": "我的第一个GitHub仓库/2026暑假项目练习",
+    "tags": [
+      "Python"
+    ],
+    "link": "https://github.com/yuhuang6009/my-first-repo",
+    "color": "amber"
+  }
+]

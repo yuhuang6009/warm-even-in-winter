@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-site="portfolio">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>冬だが暖かい · 首页</title>
+  <link rel="preconnect" href="https://fonts.loli.net">
+  <link href="https://fonts.loli.net/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/portfolio.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="/portfolio">冬だが暖かい<span class="logo-star">✦</span></a>
+    <nav class="nav">
+      <a href="/portfolio" class="nav-link active">首页<span class="nav-jp">ホーム</span></a>
+      <a href="/portfolio/projects" class="nav-link">项目<span class="nav-jp">プロジェクト</span></a>
+      <a href="/portfolio/chat" class="nav-link">AI 聊天<span class="nav-jp">チャット</span></a>
+    </nav>
+  </header>
+
+  <!-- 首屏 Hero -->
+  <main class="hero">
+    <div class="hero-text">
+      <p class="hero-kicker">✦ ようこそ · welcome ✦</p>
+      <h1 class="hero-title">冬だが<br>暖かい</h1>
+      <p class="hero-sub">— 冬天很冷，但这里很暖 —</p>
+      <p class="hero-intro">
+        你好呀，旅人！这里是一名 AI 应用开发学习者的个人小站。<br>
+        记录代码、项目和一点点成长，愿你在冬天也能感到温暖 🌸
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/portfolio/projects">看看项目 ✦</a>
+        <a class="btn btn-ghost" href="/portfolio/chat">和小暖聊天 💬</a>
+      </div>
+    </div>
+
+    <div class="hero-art">
+      <div class="art-frame">
+        <!-- 通义万相插画：static/assets/character.png，失败时回退 svg -->
+        <img src="/static/assets/character.png" alt="看板娘插画"
+             onerror="this.onerror=null;this.src='/static/assets/character.svg'">
+      </div>
+      <p class="art-caption">♪ 插画由通义万相生成</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    © 2026 冬だが暖かい · made with ♥ and FastAPI
+  </footer>
+
+  <script src="/static/js/portfolio/main.js"></script>
+</body>
+</html>
