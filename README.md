@@ -35,16 +35,17 @@
 
 ---
 
-## 二、本仓库的五个页面
+## 二、前端 SPA 的六个页面
 
-站点用 **HashRouter**，所有路由都是 `#/xxx`，静态托管零配置。五个页面均已上线；照片墙在纯静态托管下使用内置素材。
+站点用 **HashRouter**，所有路由都是 `#/xxx`，静态托管零配置。前五个页面已上线；AI 实验室在线上为展示模式。
 
 | 页面 | 路由 | 说明 |
 | --- | --- | --- |
 | 首页 | `#/` | 4 段 AI 生成视频背景可切换（Golden Hour / Still Water / Deep Woods / Quiet Dawn）+ 透明 PNG 火车图层 + WarpText WebGL 文字动效 + 邮件订阅 + 全站页面转场；纯静态托管下导航只保留「进入控制台」 |
-| 控制台 | `#/console` | 全屏《夏日重现》背景 + 玻璃拟态 UI（`liquid-glass` / `glass-panel` / `glass-text`）+ 顶栏账号（localStorage 记忆）+ 登出 + 移动端抽屉导航（「我的Skills」「照片墙」「日记」跳转独立页面）；「设置」内置照片墙管理（需本地 FastAPI） |
+| 控制台 | `#/console` | 全屏《夏日重现》背景 + 玻璃拟态 UI（`liquid-glass` / `glass-panel` / `glass-text`）+ 顶栏账号（localStorage 记忆）+ 登出 + 移动端抽屉导航（「我的Skills」「照片墙」「日记」「AI 实验室」跳转独立页面）；「设置」内置照片墙管理（需本地 FastAPI） |
 | 照片墙 | `#/photos` | 全屏 React Bits Drift Wall 透视照片墙：持续漂移、悬停列减速 / 单张抬起、指针视差、边缘渐隐，支持漂移墙 / 网格双样式；本地 API 可用时读取 `data/photos.json`，静态托管回退 5 张内置素材；左上角返回控制台 |
 | 日记 | `#/diary` | 星空 Particles 背景 + 本地 IndexedDB 日记本：自动保存、标签筛选、专注模式、打字统计、随机回顾、导出 / 导入 JSON；数据只存在当前浏览器 |
+| AI 实验室 | `#/lab` | ManimGX 的 Python 动画实验台：本地可编辑代码并调用 `server/` 的 `/api/lab/render` 渲染 MP4；线上只读展示预渲染示例、示例代码与资源链接 |
 | 技能档案 | `#/skills` | 手风琴画廊（AccordionGallery，GSAP）展示 **14 组 / 144 个真实技能包**，悬停展开、方向键切换、详情卡片含技能标签墙与可复制安装命令 |
 
 ---
@@ -208,7 +209,9 @@ npm run build                 # 重新构建
 │     ├─ Console.tsx + console.css # 控制台（可折叠侧栏；设置页挂载 PhotoManager）
 │     ├─ Skills.tsx + skills.css  # 技能档案页
 │     ├─ Photos.tsx + photos.css  # 照片墙独立页（DriftWall / GridMotion）
-│     └─ Diary.tsx + diary.css    # 日记页（Particles / 专注模式 / 标签 / 统计）
+│     ├─ Diary.tsx + diary.css    # 日记页（Particles / 专注模式 / 标签 / 统计）
+│     └─ Lab.tsx + lab.css        # AI 实验室（本地 ManimGX / 线上展示模式）
+├─ public/lab/                    # AI Lab 预渲染示例视频与封面
 ├─ server/                        # FastAPI 后端（作品集 / Workbench / 全部 API）
 │  ├─ main.py
 │  ├─ static/portfolio            # 作品集整合版（/portfolio）
@@ -266,6 +269,12 @@ npm run build                 # 重新构建
 - 限制：JPEG / PNG / GIF / WebP，单张 ≤ 10 MB，最多 60 张；服务端按文件签名校验并用 UUID 命名，拒绝 SVG。
 - 静态托管：无 `POST/PATCH/DELETE` 能力，设置页显示只读提示，照片页使用内置图。
 - 后端默认只允许 loopback 客户端写入；接口与安全细节见 `../workstation/ai-workbench/README.md`。
+
+### AI Lab（`#/lab`）
+
+- 本地：编辑器 → `POST /api/lab/render` → `server/main.py` 在临时目录调用 `lab-manimgx/.venv` 的 `manimgx render`，返回 MP4；仅 loopback、90 秒超时、单任务锁，并剥离模型 API Key。
+- 线上：`/api/lab/status` 不可用时自动切换展示模式，播放 `public/lab/manimgx-demo.mp4`，不执行任何代码。
+- 环境：`lab-manimgx/` 需要 Python 3.13+ 与 `manimgx`；首次使用按该目录 `README.md` 创建 `.venv`。
 
 ### 控制台交互（⌘K / Toast / 侧栏）
 
