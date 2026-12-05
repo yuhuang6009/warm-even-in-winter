@@ -275,6 +275,7 @@ npm run build                 # 重新构建
 
 - 本地：编辑器 → `POST /api/lab/render` → `server/main.py` 在临时目录调用 `lab-manimgx/.venv` 的 `manimgx render`，返回 MP4；仅 loopback、90 秒超时、单任务锁，并剥离模型 API Key。
 - 线上：`/api/lab/status` 不可用时自动切换展示模式，播放 `public/lab/manimgx-demo.mp4`，不执行任何代码。
+- 示例：内置「基础示例」以及单位圆与正弦、黎曼和、勾股定理、傅里叶画 π、洛伦兹吸引子；后五个来自 [`manimgx/examples`](https://github.com/academa-labs/manimgx/tree/main/examples)（MIT），放在 `public/lab/examples/`。
 - 环境：`lab-manimgx/` 需要 Python 3.13+ 与 `manimgx`；首次使用按该目录 `README.md` 创建 `.venv`。
 
 ### 控制台交互（⌘K / Toast / 侧栏）

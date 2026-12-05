@@ -42,6 +42,15 @@ class LabScene(m.Scene):
 const DEMO_VIDEO = `${import.meta.env.BASE_URL}lab/manimgx-demo.mp4`
 const DEMO_POSTER = `${import.meta.env.BASE_URL}lab/manimgx-demo.jpg`
 
+const EXAMPLES = [
+  { id: 'base', label: '基础示例', file: null },
+  { id: 'unit-circle', label: '单位圆与正弦', file: 'unit_circle.py' },
+  { id: 'riemann-sums', label: '黎曼和', file: 'riemann_sums.py' },
+  { id: 'pythagoras', label: '勾股定理', file: 'pythagoras.py' },
+  { id: 'fourier-pi', label: '傅里叶画 π', file: 'fourier_pi.py' },
+  { id: 'lorenz', label: '洛伦兹吸引子', file: 'lorenz_attractor.py' },
+] as const
+
 const RESOURCES = [
   {
     title: 'awesome-llm-apps',
@@ -69,6 +78,9 @@ function Lab() {
   const navigate = useNavigate()
   const [status, setStatus] = useState<LabStatus>('checking')
   const [code, setCode] = useState(() => localStorage.getItem('lumora.lab.code') ?? SAMPLE_CODE)
+  const [exampleId, setExampleId] = useState(
+    () => localStorage.getItem('lumora.lab.example') ?? 'base',
+  )
   const [running, setRunning] = useState(false)
   const [elapsed, setElapsed] = useState(0)
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
@@ -161,10 +173,25 @@ function Lab() {
     })
   }
 
-  const resetSample = () => {
-    setCode(SAMPLE_CODE)
+  const loadExample = async (id: string) => {
+    const example = EXAMPLES.find((item) => item.id === id)
+    if (!example) return
+    setExampleId(id)
+    localStorage.setItem('lumora.lab.example', id)
     setError(null)
-    toast.success('已恢复示例代码')
+    if (!example.file) {
+      setCode(SAMPLE_CODE)
+      toast.success('已载入基础示例')
+      return
+    }
+    try {
+      const response = await fetch(`${import.meta.env.BASE_URL}lab/examples/${example.file}`)
+      if (!response.ok) throw new Error('not found')
+      setCode(await response.text())
+      toast.success(`已载入「${example.label}」`)
+    } catch {
+      toast.error('示例加载失败，请检查 public/lab/examples')
+    }
   }
 
   return (
@@ -194,9 +221,27 @@ function Lab() {
               scene.py
             </span>
             <div className="lab-panel__actions">
-              <button type="button" className="lab-ghost" onClick={resetSample}>
+              <select
+                className="lab-select"
+                value={exampleId}
+                onChange={(event) => void loadExample(event.target.value)}
+                aria-label="选择示例"
+              >
+                {EXAMPLES.map((example) => (
+                  <option key={example.id} value={example.id}>
+                    {example.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="lab-ghost"
+                onClick={() => void loadExample(exampleId)}
+                title="重置当前示例"
+                aria-label="重置当前示例"
+              >
                 <RotateCcw className="w-3.5 h-3.5" />
-                示例
+                重置
               </button>
               <button
                 type="button"

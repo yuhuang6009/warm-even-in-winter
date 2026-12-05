@@ -1010,8 +1010,13 @@ def workbench_app():
     return FileResponse(BASE_DIR / "static" / "workbench" / "workbench.html")
 
 
-# 首页（Lumora）构建产物资源：/assets、/favicon.svg
+# 首页（Lumora）构建产物资源：/assets、/lab、/favicon.svg
 app.mount("/assets", StaticFiles(directory=LUMORA_DIST / "assets"), name="home-assets")
+app.mount(
+    "/lab",
+    StaticFiles(directory=LUMORA_DIST / "lab", check_dir=False),
+    name="lab-assets",
+)
 
 
 @app.get("/favicon.svg")
