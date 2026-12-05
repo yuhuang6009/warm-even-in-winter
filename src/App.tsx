@@ -6,6 +6,7 @@ import Console from './pages/Console'
 import Skills from './pages/Skills'
 import Photos from './pages/Photos'
 import Diary from './pages/Diary'
+import Lab from './pages/Lab'
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
         <Route path="/skills" element={<Skills />} />
         <Route path="/photos" element={<Photos />} />
         <Route path="/diary" element={<Diary />} />
+        <Route path="/lab" element={<Lab />} />
       </Routes>
       <Toaster
         position="bottom-right"

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Command } from 'cmdk'
 import {
+  FlaskConical,
   Home,
   Images,
   LayoutDashboard,
@@ -29,6 +30,7 @@ const COMMANDS: PaletteCommand[] = [
   { id: 'settings', label: '控制台 · 设置', hint: '#/console?tab=settings', icon: Settings, path: '/console?tab=settings', group: '页面' },
   { id: 'photos', label: '照片墙', hint: '#/photos', icon: Images, path: '/photos', group: '页面' },
   { id: 'diary', label: '日记', hint: '#/diary', icon: NotebookPen, path: '/diary', group: '页面' },
+  { id: 'lab', label: 'AI 实验室', hint: '#/lab', icon: FlaskConical, path: '/lab', group: '页面' },
   { id: 'skills', label: '技能档案', hint: '#/skills', icon: Package, path: '/skills', group: '页面' },
   { id: 'diary-new', label: '写一篇新日记', hint: '#/diary', icon: Plus, path: '/diary?new=1', group: '操作' },
 ]
