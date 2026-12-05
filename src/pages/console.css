@@ -1,0 +1,101 @@
+.console-nav {
+  width: 11rem;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.console-nav.is-collapsed {
+  width: 4.25rem;
+  overflow: visible;
+}
+
+.console-nav__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 30px;
+  margin-bottom: 2px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.38);
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.console-nav__toggle:hover {
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.console-nav.is-collapsed .console-nav__toggle {
+  justify-content: center;
+  padding: 0;
+}
+
+.console-nav__item {
+  position: relative;
+}
+
+.console-nav__label {
+  display: inline-block;
+  max-width: 7.5rem;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 1;
+  transition:
+    max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.16s ease;
+}
+
+.console-nav.is-collapsed .console-nav__label {
+  max-width: 0;
+  opacity: 0;
+}
+
+.console-nav.is-collapsed .console-nav__item {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.console-nav.is-collapsed .console-nav__item:hover::after,
+.console-nav.is-collapsed .console-nav__item:focus-visible::after {
+  content: attr(data-label);
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  z-index: 20;
+  transform: translateY(-50%);
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(12, 16, 26, 0.9);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 11.5px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.console-kbd {
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.45);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.5px;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .console-nav,
+  .console-nav__label {
+    transition: none;
+  }
+}

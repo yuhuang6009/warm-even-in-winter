@@ -1,9 +1,23 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Images, LayoutDashboard, NotebookPen, Package, Settings, LogOut, Menu, X } from 'lucide-react'
+import {
+  Images,
+  LayoutDashboard,
+  NotebookPen,
+  Package,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
+  Settings,
+  LogOut,
+  Menu,
+  X,
+} from 'lucide-react'
 
 import summerBg from '../assets/summer.jpg'
 import PhotoManager from '../components/PhotoManager'
+
+import './console.css'
 
 const UI_FONT = { fontFamily: "'system-ui', sans-serif" }
 
@@ -25,9 +39,16 @@ function Console() {
     searchParams.get('tab') === 'settings' ? 'settings' : 'dashboard',
   )
   const [menuOpen, setMenuOpen] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(
+    () => localStorage.getItem('lumora.console.sidebar') === 'collapsed',
+  )
   const email = localStorage.getItem('lumora.user') || '访客'
   // 进入控制台时首屏遮罩淡出
   const [pageIn, setPageIn] = useState(true)
+
+  useEffect(() => {
+    localStorage.setItem('lumora.console.sidebar', sidebarCollapsed ? 'collapsed' : 'expanded')
+  }, [sidebarCollapsed])
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
       requestAnimationFrame(() => setPageIn(false))
@@ -69,11 +90,21 @@ function Console() {
           className="flex items-center justify-between px-5 sm:px-8 pt-5 sm:pt-6"
           style={UI_FONT}
         >
-          <span className="glass-text font-serif italic text-lg sm:text-xl text-white">
+          <span className="glass-text font-serif italic text-lg sm:text-xl text-white whitespace-nowrap">
             🌙 冬だが暖かい · 控制台
           </span>
           <div className="flex items-center gap-2 sm:gap-3">
-            <span className="liquid-glass rounded-full px-4 py-2 text-xs sm:text-sm text-white/90 max-w-[140px] sm:max-w-[220px] truncate">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event('lumora:command-open'))}
+              className="liquid-glass rounded-full px-3 sm:px-4 py-2 text-xs sm:text-sm text-white/75 hover:text-white flex items-center gap-2 transition-colors"
+              aria-label="打开命令面板"
+            >
+              <Search className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">搜索</span>
+              <kbd className="console-kbd hidden md:inline-flex">⌘K</kbd>
+            </button>
+            <span className="hidden sm:inline-block liquid-glass rounded-full px-4 py-2 text-xs sm:text-sm text-white/90 max-w-[140px] sm:max-w-[220px] truncate">
               {email}
             </span>
             <button
@@ -89,7 +120,24 @@ function Console() {
         <div className="flex-1 flex min-h-0 mt-4 sm:mt-6">
           {/* 左侧导航（桌面） */}
           <aside className="hidden md:flex items-start pl-6 sm:pl-8 pr-4">
-            <nav className="liquid-glass rounded-2xl p-2 flex flex-col gap-1 w-44">
+            <nav
+              className={`console-nav liquid-glass rounded-2xl p-2 flex flex-col gap-1${
+                sidebarCollapsed ? ' is-collapsed' : ''
+              }`}
+            >
+              <button
+                type="button"
+                className="console-nav__toggle"
+                onClick={() => setSidebarCollapsed((value) => !value)}
+                aria-label={sidebarCollapsed ? '展开侧边栏' : '折叠侧边栏'}
+                title={sidebarCollapsed ? '展开侧边栏' : '折叠侧边栏'}
+              >
+                {sidebarCollapsed ? (
+                  <PanelLeftOpen className="w-4 h-4" />
+                ) : (
+                  <PanelLeftClose className="w-4 h-4" />
+                )}
+              </button>
               {NAV.map((item) => {
                 const Icon = item.icon
                 const active = tab === item.id
@@ -97,14 +145,16 @@ function Console() {
                   <button
                     key={item.id}
                     onClick={() => switchTab(item.id)}
-                    className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm transition-all ${
+                    data-label={item.label}
+                    aria-label={sidebarCollapsed ? item.label : undefined}
+                    className={`console-nav__item flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm transition-all ${
                       active
                         ? 'bg-white text-black font-medium'
                         : 'text-white/80 hover:text-white hover:bg-white/10'
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
-                    {item.label}
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="console-nav__label">{item.label}</span>
                   </button>
                 )
               })}

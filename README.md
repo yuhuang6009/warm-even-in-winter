@@ -50,6 +50,7 @@
   - *DriftWall*：React Bits 透视照片墙（纯 React + CSS，无额外依赖）
   - *Particles*：星空粒子背景（GLSL 着色器，悬停视差 / 点击爆散）
   - *ShinyText / BlurText*：流光标题与逐字模糊浮现（BlurText 依赖 `motion`）
+  - *CommandPalette*：`cmdk` + Radix Dialog；*Toast*：`sonner`
 - **图标**：lucide-react
 - **字体**：Instrument Serif（Google Fonts）+ system-ui 中文
 
@@ -153,7 +154,8 @@ npm run build                 # 重新构建
 │  │  ├─ PhotoManager.css         # 管理面板配套 CSS
 │  │  ├─ Particles.tsx            # React Bits 星空粒子背景
 │  │  ├─ BlurText.tsx             # 逐字模糊浮现文字（motion）
-│  │  └─ ShinyText.tsx            # 流光文字
+│  │  ├─ ShinyText.tsx            # 流光文字
+│  │  └─ CommandPalette.tsx       # ⌘K 全局命令面板（cmdk）
 │  ├─ hooks/usePhotos.ts          # 照片加载、超时、静态回退与重试
 │  ├─ lib/backend.ts              # API / 上传文件 URL 拼接
 │  ├─ lib/photos.ts               # 照片类型、校验、API 请求、buildWallItems
@@ -161,7 +163,7 @@ npm run build                 # 重新构建
 │  ├─ data/skills.ts              # 技能数据（脚本自动生成，勿手改）
 │  └─ pages/
 │     ├─ Home.tsx                 # 首页
-│     ├─ Console.tsx              # 控制台（设置页挂载 PhotoManager）
+│     ├─ Console.tsx + console.css # 控制台（可折叠侧栏；设置页挂载 PhotoManager）
 │     ├─ Skills.tsx + skills.css  # 技能档案页
 │     ├─ Photos.tsx + photos.css  # 照片墙独立页（DriftWall / GridMotion）
 │     └─ Diary.tsx + diary.css    # 日记页（Particles / 专注模式 / 标签 / 统计）
@@ -214,6 +216,12 @@ npm run build                 # 重新构建
 - 限制：JPEG / PNG / GIF / WebP，单张 ≤ 10 MB，最多 60 张；服务端按文件签名校验并用 UUID 命名，拒绝 SVG。
 - 静态托管：无 `POST/PATCH/DELETE` 能力，设置页显示只读提示，照片页使用内置图。
 - 后端默认只允许 loopback 客户端写入；接口与安全细节见 `../workstation/ai-workbench/README.md`。
+
+### 控制台交互（⌘K / Toast / 侧栏）
+
+- **命令面板**：`Ctrl/⌘ + K` 或顶栏「搜索」打开；可跳转首页、控制台、设置、照片墙、日记、技能档案，也可直接新建日记。键盘 ↑↓ 选择、Enter 打开、Esc 关闭；样式与站点玻璃拟态一致。
+- **Toast**：全局 `sonner`，玻璃皮肤；日记删除后 8 秒内可「撤销」，导出 / 导入 / 照片操作也会给出提示。
+- **折叠侧栏**：桌面控制台侧栏可收成图标栏，悬停显示 tooltip，状态存 `localStorage`；移动端仍使用原抽屉导航。
 
 ### 日记（`#/diary`）
 
