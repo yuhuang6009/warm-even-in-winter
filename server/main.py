@@ -1019,9 +1019,24 @@ app.mount(
 )
 
 
-@app.get("/favicon.svg")
-def favicon():
-    return FileResponse(LUMORA_DIST / "favicon.svg")
+@app.get("/favicon.ico")
+def favicon_ico():
+    return FileResponse(LUMORA_DIST / "favicon.ico")
+
+
+@app.get("/favicon-16.png")
+def favicon_16():
+    return FileResponse(LUMORA_DIST / "favicon-16.png")
+
+
+@app.get("/favicon-32.png")
+def favicon_32():
+    return FileResponse(LUMORA_DIST / "favicon-32.png")
+
+
+@app.get("/favicon-48.png")
+def favicon_48():
+    return FileResponse(LUMORA_DIST / "favicon-48.png")
 
 
 @app.get("/icon-192.png")
