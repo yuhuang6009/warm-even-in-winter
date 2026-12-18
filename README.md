@@ -41,12 +41,20 @@
 
 | 页面 | 路由 | 说明 |
 | --- | --- | --- |
-| 首页 | `#/` | 4 段 AI 生成视频背景可切换（Golden Hour / Still Water / Deep Woods / Quiet Dawn）+ 透明 PNG 火车图层 + WarpText WebGL 文字动效 + 邮件订阅 + 底部小图标外链（Stillmind / Warp Text / GitHub / Source，悬停显示提示）+ 全站页面转场；纯静态托管下导航只保留「进入控制台」 |
+| 首页 | `#/` | 4 段 AI 生成视频背景可切换（Golden Hour / Still Water / Deep Woods / Quiet Dawn）+ 透明 PNG 火车图层 + WarpText WebGL 文字动效 + 邮件订阅 + 底部小图标外链（Stillmind / Warp Text / GitHub / Source，悬停显示提示）+ 全站页面转场；纯静态托管下导航只保留「进入控制台」；左上角「冬だが暖かい」是纸面主题入口 |
+| 纸面主题（1-bit，独立站） | https://yuhuang6009.github.io/anno-paper/ | 已拆为独立仓库 [yuhuang6009/anno-paper](https://github.com/yuhuang6009/anno-paper)（不在此仓库构建）；入口为首页左上「冬だが暖かい」；白纸黑墨 1-bit 像素风，自有子页 About / Watching / Music / Chapters。详见下节「纸面主题」 |
 | 控制台 | `#/console` | 全屏《夏日重现》背景 + 玻璃拟态 UI（`liquid-glass` / `glass-panel` / `glass-text`）+ 仪表盘底部 GlassIcons 玻璃图标外链（Stillmind / Warp Text / GitHub / Source）+ 顶栏账号（localStorage 记忆）+ 登出 + 移动端抽屉导航（「我的Skills」「照片墙」「日记」「AI 实验室」跳转独立页面）；「设置」内置照片墙管理（需本地 FastAPI） |
 | 照片墙 | `#/photos` | 全屏 React Bits Drift Wall 透视照片墙：持续漂移、悬停列减速 / 单张抬起、指针视差、边缘渐隐，支持漂移墙 / 网格双样式；本地 API 可用时读取 `data/photos.json`，静态托管回退 5 张内置素材；左上角返回控制台 |
 | 日记 | `#/diary` | 星空 Particles 背景 + 本地 IndexedDB 日记本：自动保存、标签筛选、专注模式、打字统计、随机回顾、导出 / 导入 JSON；数据只存在当前浏览器 |
 | AI 实验室 | `#/lab` | ManimGX 的 Python 动画实验台：本地可编辑代码并调用 `server/` 的 `/api/lab/render` 渲染 MP4；线上只读展示预渲染示例、示例代码与资源链接 |
 | 技能档案 | `#/skills` | 手风琴画廊（AccordionGallery，GSAP）展示 **14 组 / 144 个真实技能包**，悬停展开、方向键切换、详情卡片含技能标签墙与可复制安装命令 |
+
+### 纸面主题（独立站：`anno-paper`）
+
+- 2026-12-18 从本仓库拆为独立静态站点：[yuhuang6009/anno-paper](https://github.com/yuhuang6009/anno-paper) → https://yuhuang6009.github.io/anno-paper/ （GitHub Pages from `main` root，纯静态无构建；本仓库不再包含纸面主题代码）
+- **入口**：主站首页左上「冬だが暖かい」是 `<a href="https://yuhuang6009.github.io/anno-paper/">`；纸面站 masthead 的 `HUANG YU` → `#/`（纸面首页），旁边 `← back` → 本主站（`data.js` 的 `homeHref`）
+- 内容（NOW / 时间线 / Watching 动漫架 / Music 歌单 / 头像位图 / 小猫 walker / 节气节日 / 社交链接）全在 **anno-paper 仓库的 `data.js`**，改法、预览参数（`?weather=…`、`?day=2026-12-22`）与部署说明见该仓库 README
+- **署名**：设计基于 [xinrui-z.github.io](https://github.com/xinrui-z/xinrui-z.github.io)（MIT，© 2026 Xinrui Zhou）；`LICENSE` 与 `fonts/OFL.txt` 随 anno-paper 仓库带上，页脚有 credit 行
 
 ---
 
@@ -226,7 +234,7 @@ npm run build                 # 重新构建
 ├─ lab-manimgx/                   # 本地 ManimGX 实验环境（.venv 与输出 gitignore）
 ├─ Dockerfile                     # SPA + FastAPI 单镜像部署
 ├─ scripts/gen-skills.mjs         # 扫描 ~/.claude/skills 重新生成技能数据
-├─ public/                        # favicon.svg、icons.svg
+├─ public/                        # favicon / icons、paper/（1-bit 纸面主题：index.html / data.js / script.js / weather.js / styles.css / fonts / LICENSE）
 ├─ docs/CORE_FILES.md             # 核心文件现状 + 「不该犯的错」清单（维护前必读）
 ├─ REACT_BITS_NOTES.md            # React Bits 组件移植笔记（必读）
 └─ .github/workflows/deploy.yml   # GitHub Pages 自动部署（只发布 dist/）
