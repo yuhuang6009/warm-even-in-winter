@@ -151,3 +151,16 @@
 7. 大依赖库（OGL / three / GSAP）优先本地 vendor 裁剪，控制 bundle 体积
 8. 响应式 + `prefers-reduced-motion` + 移动端验证（坑8 的上下文丢失同理）
 9. `npm run build` 通过 + Playwright 双视口回归（第四节脚本套路）
+
+## 八、GlassIcons 移植记录（2026-12-18）
+
+- 来源：React Bits Glass Icons（<https://www.reactbits.dev/components/glass-icons>），经 shadcn MCP 安装 `@react-bits/GlassIcons-TS-CSS`（TS + 纯 CSS，无外部依赖；WebGL2 折射，失败时降级 SVG 滤镜 + CSS）
+- 文件：`src/components/GlassIcons.tsx` + `GlassIcons.css`（CLI 原样安装，未改名）
+- 使用位置：**控制台仪表盘（`#/console`）主区底部居中**（`src/pages/Console.tsx`）；首页底栏只留 4 个小线稿图标外链（lucide `Sparkles` / `Type` / GitHub mark / `Code2`，悬停 `.hero-link__tip` 胶囊提示，Deep Woods 下切深色）——彩色玻璃图标放首页存在感太强、抢背景焦点（用户反馈 2026-12-18）
+  - 数据统一在 `src/data/credits.tsx`：`CREDIT_LINKS`（label / hint / href / 首页 `icon` / 控制台 `glass` 配置）→ `GLASS_CREDIT_ITEMS`
+  - console props：`size={compact ? 44 : 52}`、`gap={compact ? 22 : 30}`（`matchMedia('(max-width: 639px)')`；手机端主区内容宽仅 275px，52px 一排 298px 会换行）、`columns={4}`、`labels="always"`、`hover="lift"`、theme 用默认 dark
+  - 图标素材在 `src/assets/credits/`，通过 Vite `import` 走 `/assets`；**不要放 `public/`**——本地 FastAPI 只逐路由托管 dist 根目录已知文件，新目录会 404（GitHub Pages 没这个问题，但本地会坏）
+  - CSS 微调在 `src/index.css`：`.glass-icon--img`（glyph 54%）、`.glass-icon--avatar`（glyph 66% + 圆形裁切）
+- 坑 1：registry 的 TS-CSS 版 className 模板少一个空格（`glass-icons${intro ? 'is-intro' : ''}` 渲染成 `glass-iconsis-intro`），根容器没有 `.glass-icons` 类 → flex 布局失效、图标叠成一团；已本地修为 `' is-intro'`
+- 坑 2：标签 `.glass-icon-label` 绝对定位在图标下方（图标高 + 26px），外层 pb 不够会被 `h-screen overflow-hidden` 裁掉；控制台 `main` 自带 `pb-6` + 外层 `pb-2`（合计 32px）
+- 验证（2026-12-18 第二轮）：控制台桌面 1440×900 → 4×52px 一排居中于主区、标签底部 893.6 < 900；控制台手机 375×812 → 4×44px（宽 242）标签底部 805.6 < 812；首页 1440×900 / 375×812 → 4 个 18px 图标居中、tooltip 悬停出现；Deep Woods 下图标色 `rgba(24,44,65,0.55)`

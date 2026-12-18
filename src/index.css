@@ -167,3 +167,69 @@ body {
 .lumora-toast [data-button]:hover {
   background: rgba(125, 211, 252, 0.24) !important;
 }
+
+/* 首页底栏：小图标外链（悬停显示提示胶囊） */
+.hero-link__tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(12, 16, 26, 0.85);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.hero-link:hover .hero-link__tip,
+.hero-link:focus-visible .hero-link__tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-link__tip {
+    transition: none;
+  }
+}
+
+/* 控制台仪表盘 GlassIcons：图片类图标放大，GitHub 头像裁成圆形 */
+.glass-icon--img .glass-icon-glyph {
+  width: 54%;
+  height: 54%;
+}
+
+.glass-icon--img .glass-icon-glyph img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.glass-icon--avatar .glass-icon-glyph {
+  width: 66%;
+  height: 66%;
+}
+
+.glass-icon--avatar .glass-icon-glyph img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  pointer-events: none;
+  user-select: none;
+}

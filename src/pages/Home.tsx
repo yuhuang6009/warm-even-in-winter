@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
+import { CREDIT_LINKS } from '../data/credits'
 
 const VIDEOS = [
   {
@@ -352,19 +353,24 @@ function Home() {
           </div>
         </div>
 
-        {/* Bottom stats */}
+        {/* Bottom links */}
         <div className="pb-5 sm:pb-7 px-5">
-          <div
-            className="hidden sm:flex items-center justify-center gap-3 sm:gap-4 text-white/70 text-xs sm:text-sm flex-wrap"
-            style={UI_FONT}
-          >
-            <span>4 Open Source Projects</span>
-            <span className="opacity-40">|</span>
-            <span>60 Study Sessions</span>
-            <span className="opacity-40">|</span>
-            <span>3 Skill Badges</span>
-            <span className="opacity-40">|</span>
-            <span>∞ Warmth</span>
+          <div className="flex items-center justify-center gap-5 sm:gap-7" style={UI_FONT}>
+            {CREDIT_LINKS.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={link.hint}
+                className={`hero-link group relative p-1 transition-colors duration-300 ${
+                  darkMode ? 'text-[#182C41]/55 hover:text-[#182C41]' : 'text-white/55 hover:text-white'
+                }`}
+              >
+                <span className="block w-[18px] h-[18px]">{link.icon}</span>
+                <span className="hero-link__tip">{link.hint}</span>
+              </a>
+            ))}
           </div>
         </div>
       </div>

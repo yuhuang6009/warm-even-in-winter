@@ -17,6 +17,8 @@ import {
 
 import summerBg from '../assets/summer.jpg'
 import PhotoManager from '../components/PhotoManager'
+import GlassIcons from '../components/GlassIcons'
+import { GLASS_CREDIT_ITEMS } from '../data/credits'
 
 import './console.css'
 
@@ -51,10 +53,17 @@ function Console() {
   const email = localStorage.getItem('lumora.user') || '访客'
   // 进入控制台时首屏遮罩淡出
   const [pageIn, setPageIn] = useState(true)
+  const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 639px)').matches)
 
   useEffect(() => {
     localStorage.setItem('lumora.console.sidebar', sidebarCollapsed ? 'collapsed' : 'expanded')
   }, [sidebarCollapsed])
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)')
+    const onChange = () => setCompact(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
       requestAnimationFrame(() => setPageIn(false))
@@ -183,13 +192,25 @@ function Console() {
           {/* 主内容区 */}
           <main className="flex-1 min-w-0 h-full px-5 sm:px-8 pb-6">
             {tab === 'dashboard' && (
-              <div className="h-full flex flex-col items-center justify-center text-center">
-                <h2
-                  className="glass-text font-serif font-normal text-4xl sm:text-5xl md:text-6xl text-white leading-tight"
-                  style={{ textShadow: '0 2px 32px rgba(0,0,0,0.45)' }}
-                >
-                  おかえり，{email}
-                </h2>
+              <div className="h-full flex flex-col items-center text-center">
+                <div className="flex-1 flex items-center justify-center w-full min-h-0">
+                  <h2
+                    className="glass-text font-serif font-normal text-4xl sm:text-5xl md:text-6xl text-white leading-tight"
+                    style={{ textShadow: '0 2px 32px rgba(0,0,0,0.45)' }}
+                  >
+                    おかえり，{email}
+                  </h2>
+                </div>
+                <div className="pb-2 shrink-0" style={UI_FONT}>
+                  <GlassIcons
+                    items={GLASS_CREDIT_ITEMS}
+                    size={compact ? 44 : 52}
+                    gap={compact ? 22 : 30}
+                    columns={4}
+                    labels="always"
+                    hover="lift"
+                  />
+                </div>
               </div>
             )}
 

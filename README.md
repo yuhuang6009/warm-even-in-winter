@@ -41,8 +41,8 @@
 
 | 页面 | 路由 | 说明 |
 | --- | --- | --- |
-| 首页 | `#/` | 4 段 AI 生成视频背景可切换（Golden Hour / Still Water / Deep Woods / Quiet Dawn）+ 透明 PNG 火车图层 + WarpText WebGL 文字动效 + 邮件订阅 + 全站页面转场；纯静态托管下导航只保留「进入控制台」 |
-| 控制台 | `#/console` | 全屏《夏日重现》背景 + 玻璃拟态 UI（`liquid-glass` / `glass-panel` / `glass-text`）+ 顶栏账号（localStorage 记忆）+ 登出 + 移动端抽屉导航（「我的Skills」「照片墙」「日记」「AI 实验室」跳转独立页面）；「设置」内置照片墙管理（需本地 FastAPI） |
+| 首页 | `#/` | 4 段 AI 生成视频背景可切换（Golden Hour / Still Water / Deep Woods / Quiet Dawn）+ 透明 PNG 火车图层 + WarpText WebGL 文字动效 + 邮件订阅 + 底部小图标外链（Stillmind / Warp Text / GitHub / Source，悬停显示提示）+ 全站页面转场；纯静态托管下导航只保留「进入控制台」 |
+| 控制台 | `#/console` | 全屏《夏日重现》背景 + 玻璃拟态 UI（`liquid-glass` / `glass-panel` / `glass-text`）+ 仪表盘底部 GlassIcons 玻璃图标外链（Stillmind / Warp Text / GitHub / Source）+ 顶栏账号（localStorage 记忆）+ 登出 + 移动端抽屉导航（「我的Skills」「照片墙」「日记」「AI 实验室」跳转独立页面）；「设置」内置照片墙管理（需本地 FastAPI） |
 | 照片墙 | `#/photos` | 全屏 React Bits Drift Wall 透视照片墙：持续漂移、悬停列减速 / 单张抬起、指针视差、边缘渐隐，支持漂移墙 / 网格双样式；本地 API 可用时读取 `data/photos.json`，静态托管回退 5 张内置素材；左上角返回控制台 |
 | 日记 | `#/diary` | 星空 Particles 背景 + 本地 IndexedDB 日记本：自动保存、标签筛选、专注模式、打字统计、随机回顾、导出 / 导入 JSON；数据只存在当前浏览器 |
 | AI 实验室 | `#/lab` | ManimGX 的 Python 动画实验台：本地可编辑代码并调用 `server/` 的 `/api/lab/render` 渲染 MP4；线上只读展示预渲染示例、示例代码与资源链接 |
@@ -61,6 +61,7 @@
   - *AccordionGallery*：GSAP 手风琴画廊
   - *DriftWall*：React Bits 透视照片墙（纯 React + CSS，无额外依赖）
   - *Particles*：星空粒子背景（GLSL 着色器，悬停视差 / 点击爆散）
+  - *GlassIcons*：React Bits 液态玻璃图标链接（WebGL2 折射 + 降级 SVG 滤镜，控制台仪表盘底部；见 `REACT_BITS_NOTES.md` 第八节）
   - *ShinyText / BlurText*：流光标题与逐字模糊浮现（BlurText 依赖 `motion`）
   - *CommandPalette*：`cmdk` + Radix Dialog；*Toast*：`sonner`
 - **图标**：lucide-react
@@ -194,6 +195,8 @@ npm run build                 # 重新构建
 │  │  ├─ AccordionGallery.css     # 组件配套 CSS
 │  │  ├─ DriftWall.tsx            # React Bits 透视照片墙（TS 移植）
 │  │  ├─ DriftWall.css            # 照片墙配套 CSS
+│  │  ├─ GlassIcons.tsx           # React Bits 液态玻璃图标（首页底栏外链）
+│  │  ├─ GlassIcons.css           # 玻璃图标配套 CSS
 │  │  ├─ PhotoManager.tsx         # 照片管理面板（上传 / 替换 / 排序 / 轮次 / 删除）
 │  │  ├─ PhotoManager.css         # 管理面板配套 CSS
 │  │  ├─ Particles.tsx            # React Bits 星空粒子背景
@@ -205,6 +208,7 @@ npm run build                 # 重新构建
 │  ├─ lib/photos.ts               # 照片类型、校验、API 请求、buildWallItems
 │  ├─ lib/diary.ts                # 日记类型、IndexedDB 读写、统计、导入导出
 │  ├─ data/skills.ts              # 技能数据（脚本自动生成，勿手改）
+│  ├─ data/credits.tsx            # 底部外链数据（首页小图标 + 控制台 GlassIcons 两套 icon）
 │  └─ pages/
 │     ├─ Home.tsx                 # 首页
 │     ├─ Console.tsx + console.css # 控制台（可折叠侧栏；设置页挂载 PhotoManager）
