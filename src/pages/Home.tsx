@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import { CREDIT_LINKS } from '../data/credits'
+import PaperEntryBrand from '../components/PaperEntryBrand'
 
 const VIDEOS = [
   {
@@ -206,14 +207,7 @@ function Home() {
       <div className="relative z-[2] flex flex-col h-full">
         {/* Navigation */}
         <nav className="flex items-center justify-between px-5 sm:px-8 pt-5 sm:pt-6">
-          <a
-            href="https://yuhuang6009.github.io/anno-paper/"
-            title="Open the paper edition"
-            aria-label="冬だが暖かい — open the paper edition"
-            className="text-white italic text-xl sm:text-2xl font-serif hover:opacity-80 transition-opacity"
-          >
-            冬だが暖かい
-          </a>
+          <PaperEntryBrand />
 
           <div
             className="hidden md:flex items-center liquid-glass rounded-full px-2 py-2 gap-1"
