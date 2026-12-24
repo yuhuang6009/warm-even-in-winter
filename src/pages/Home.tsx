@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import { CREDIT_LINKS } from '../data/credits'
@@ -38,6 +38,12 @@ const IS_LOCAL_HOST =
 
 const UI_FONT = { fontFamily: "'system-ui', sans-serif" }
 
+const HERO_FADE_MS = 1000
+const HERO_WARMUP_DELAY_MS = 300
+const HERO_SWITCH_TIMEOUT_MS = 20000
+
+type PendingHero = { index: number; timeout: number }
+
 const HERO_TITLE = 'Warm Even\nin Winter'
 
 const HERO_DESC =
@@ -46,7 +52,17 @@ const HERO_DESC =
 function Home() {
   const navigate = useNavigate()
   const [activeVideo, setActiveVideo] = useState(0)
-  const [isTransitioning, setIsTransitioning] = useState(false)
+  const [pendingVideo, setPendingVideo] = useState<number | null>(null)
+  const [videoStatus, setVideoStatus] = useState('')
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([])
+  const activeVideoRef = useRef(0)
+  const pendingHeroRef = useRef<PendingHero | null>(null)
+  const fadingOutRef = useRef<number | null>(null)
+  const colorTimerRef = useRef<number | undefined>(undefined)
+  const fadeTimerRef = useRef<number | undefined>(undefined)
+  const warmupTimerRef = useRef<number | undefined>(undefined)
+  const warmupStartedRef = useRef(false)
+  const playedVideosRef = useRef(new Set<number>())
   const [menuOpen, setMenuOpen] = useState(false)
   const [email, setEmail] = useState('')
   // 已登录过（localStorage 有用户）则按钮直接显示「登录」
@@ -157,17 +173,129 @@ function Home() {
     window.setTimeout(() => navigate('/console'), 420)
   }
 
-  const switchVideo = (i: number) => {
-    if (i === activeVideo || isTransitioning) return
-    setActiveVideo(i)
-    setIsTransitioning(true)
+  // Only Golden Hour has a src at mount. The other sources are attached after
+  // the visible video can play through, or as soon as the user selects one.
+  const prepareVideo = (i: number, retry = false) => {
+    const video = videoRefs.current[i]
+    if (!video) return null
+    if (!video.getAttribute('src')) video.src = VIDEOS[i].url
+    else if (retry && video.error) video.load()
+    return video
+  }
+
+  const scheduleVideoWarmup = (i: number, video: HTMLVideoElement) => {
+    if (warmupStartedRef.current || warmupTimerRef.current !== undefined ||
+        i !== activeVideoRef.current || pendingHeroRef.current ||
+        !playedVideosRef.current.has(i) || video.paused ||
+        video.readyState < HTMLMediaElement.HAVE_ENOUGH_DATA) return
+
+    // Give the active scene the network and decoder first. preload is a hint:
+    // the browser can choose how much to buffer, especially on mobile.
+    warmupTimerRef.current = window.setTimeout(() => {
+      warmupTimerRef.current = undefined
+      if (i !== activeVideoRef.current || pendingHeroRef.current ||
+          video.readyState < HTMLMediaElement.HAVE_ENOUGH_DATA) return
+      warmupStartedRef.current = true
+      VIDEOS.forEach((_, index) => {
+        if (index !== i) prepareVideo(index)
+      })
+    }, HERO_WARMUP_DELAY_MS)
+  }
+
+  const cancelPendingHero = (message = '') => {
+    const pending = pendingHeroRef.current
+    if (!pending) return
+    pendingHeroRef.current = null
+    window.clearTimeout(pending.timeout)
+    if (pending.index !== activeVideoRef.current) videoRefs.current[pending.index]?.pause()
+    setPendingVideo(null)
+    setVideoStatus(message)
+  }
+
+  const finishVideoFade = () => {
+    const previous = fadingOutRef.current
+    if (previous === null) return
+    fadingOutRef.current = null
+    window.clearTimeout(fadeTimerRef.current)
+    fadeTimerRef.current = undefined
+    videoRefs.current[previous]?.pause()
+    const current = videoRefs.current[activeVideoRef.current]
+    if (current) scheduleVideoWarmup(activeVideoRef.current, current)
+  }
+
+  const finishHeroSelection = (pending: PendingHero, video: HTMLVideoElement) => {
+    if (pendingHeroRef.current !== pending || video.paused ||
+        video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return
+
+    // Keep the old scene visible until play() / playing confirms the new one
+    // has a decoded frame. Retain both during the original 1s crossfade.
+    const previous = activeVideoRef.current
+    pendingHeroRef.current = null
+    window.clearTimeout(pending.timeout)
+    activeVideoRef.current = pending.index
+    fadingOutRef.current = previous
+    setActiveVideo(pending.index)
+    setPendingVideo(null)
+    setVideoStatus('')
+
     // 场景换肤（Deep Woods 深色文字）后，刷新 WarpText 纹理颜色
     // 等 transition-colors(700ms) 过渡完成后再刷新，避免取到中间色
-    window.setTimeout(() => {
+    colorTimerRef.current = window.setTimeout(() => {
       ;(window as unknown as { warpText?: { refreshColors: () => void } }).warpText?.refreshColors()
     }, 800)
-    window.setTimeout(() => setIsTransitioning(false), 1000)
+    // Normally transitionend releases the outgoing video. The fallback also
+    // handles background tabs or interrupted transitions without getting stuck.
+    fadeTimerRef.current = window.setTimeout(finishVideoFade, HERO_FADE_MS + 1000)
   }
+
+  const onVideoPlaying = (i: number, video: HTMLVideoElement) => {
+    playedVideosRef.current.add(i)
+    const pending = pendingHeroRef.current
+    if (pending?.index === i) finishHeroSelection(pending, video)
+    if (i === activeVideoRef.current) scheduleVideoWarmup(i, video)
+  }
+
+  const switchVideo = (i: number) => {
+    if (fadingOutRef.current !== null || pendingHeroRef.current?.index === i) return
+    cancelPendingHero()
+    if (i === activeVideoRef.current) {
+      const current = videoRefs.current[i]
+      if (current) {
+        if (current.error) current.load()
+        if (current.paused) void current.play().catch(() => setVideoStatus(`无法加载 ${VIDEOS[i].label}，请重试。`))
+        else scheduleVideoWarmup(i, current)
+      }
+      return
+    }
+    const video = prepareVideo(i, true)
+    if (!video) return
+
+    const fail = () => {
+      if (pendingHeroRef.current !== pending) return
+      cancelPendingHero(`无法加载 ${VIDEOS[i].label}，请重试。`)
+      const current = videoRefs.current[activeVideoRef.current]
+      if (current) scheduleVideoWarmup(activeVideoRef.current, current)
+    }
+    const pending: PendingHero = { index: i, timeout: window.setTimeout(fail, HERO_SWITCH_TIMEOUT_MS) }
+    pendingHeroRef.current = pending
+    setPendingVideo(i)
+    setVideoStatus(`正在加载 ${VIDEOS[i].label}…`)
+    // Call play() from the click handler for browsers requiring a user gesture.
+    // A superseded request is ignored; cancellation pauses its hidden video.
+    void video.play().then(() => finishHeroSelection(pending, video)).catch(fail)
+  }
+
+  useEffect(() => () => {
+    // Invalidate outstanding callbacks on navigation/unmount (including StrictMode).
+    const pending = pendingHeroRef.current
+    pendingHeroRef.current = null
+    if (pending) window.clearTimeout(pending.timeout)
+    window.clearTimeout(warmupTimerRef.current)
+    warmupTimerRef.current = undefined
+    window.clearTimeout(colorTimerRef.current)
+    window.clearTimeout(fadeTimerRef.current)
+    fadingOutRef.current = null
+  }, [])
 
   // 本地后端可用时保留作品集/控制台入口；GitHub Pages 纯静态托管只保留一个控制台入口
   const navLinks = hasPortfolioBackend
@@ -189,11 +317,20 @@ function Home() {
           className={`absolute inset-0 w-full h-full object-cover video-layer ${
             i === activeVideo ? 'opacity-100' : 'opacity-0'
           }`}
-          src={v.url}
-          autoPlay
+          ref={(video) => { videoRefs.current[i] = video }}
+          // React owns the initial src; prepareVideo attaches the other sources
+          // directly so a user click can immediately call play().
+          src={i === 0 ? v.url : undefined}
+          autoPlay={i === 0}
+          preload="auto"
           muted
           loop
           playsInline
+          onPlaying={(event) => onVideoPlaying(i, event.currentTarget)}
+          onCanPlayThrough={(event) => scheduleVideoWarmup(i, event.currentTarget)}
+          onTransitionEnd={(event) => {
+            if (event.propertyName === 'opacity' && fadingOutRef.current === i) finishVideoFade()
+          }}
         />
       ))}
 
@@ -338,7 +475,9 @@ function Home() {
               <button
                 key={v.label}
                 onClick={() => switchVideo(i)}
-                className={`text-sm transition-all duration-300 border-b-2 pb-1 ${
+                aria-pressed={activeVideo === i}
+                aria-busy={pendingVideo === i}
+                className={`text-sm transition-all duration-300 border-b-2 pb-1 ${pendingVideo === i ? 'animate-pulse ' : ''}${
                   activeVideo === i
                     ? darkMode
                       ? 'text-[#182C41] border-[#182C41]'
@@ -350,6 +489,7 @@ function Home() {
               </button>
             ))}
           </div>
+          <span role="status" className="sr-only">{videoStatus}</span>
         </div>
 
         {/* Bottom links */}
