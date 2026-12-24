@@ -58,6 +58,7 @@ function Home() {
   const activeVideoRef = useRef(0)
   const pendingHeroRef = useRef<PendingHero | null>(null)
   const fadingOutRef = useRef<number | null>(null)
+  const queuedVideoRef = useRef<number | null>(null)
   const colorTimerRef = useRef<number | undefined>(undefined)
   const fadeTimerRef = useRef<number | undefined>(undefined)
   const warmupTimerRef = useRef<number | undefined>(undefined)
@@ -219,8 +220,14 @@ function Home() {
     window.clearTimeout(fadeTimerRef.current)
     fadeTimerRef.current = undefined
     videoRefs.current[previous]?.pause()
-    const current = videoRefs.current[activeVideoRef.current]
-    if (current) scheduleVideoWarmup(activeVideoRef.current, current)
+    const queued = queuedVideoRef.current
+    queuedVideoRef.current = null
+    if (queued !== null && queued !== activeVideoRef.current) {
+      switchVideo(queued)
+    } else {
+      const current = videoRefs.current[activeVideoRef.current]
+      if (current) scheduleVideoWarmup(activeVideoRef.current, current)
+    }
   }
 
   const finishHeroSelection = (pending: PendingHero, video: HTMLVideoElement) => {
@@ -256,7 +263,16 @@ function Home() {
   }
 
   const switchVideo = (i: number) => {
-    if (fadingOutRef.current !== null || pendingHeroRef.current?.index === i) return
+    // Do not interrupt an in-progress crossfade. Remember the latest click
+    // instead of dropping it, even if the compositor is slow.
+    if (fadingOutRef.current !== null) {
+      const queued = i === activeVideoRef.current ? null : i
+      queuedVideoRef.current = queued
+      setPendingVideo(queued)
+      setVideoStatus(queued === null ? '' : `正在等待切换到 ${VIDEOS[i].label}…`)
+      return
+    }
+    if (pendingHeroRef.current?.index === i) return
     cancelPendingHero()
     if (i === activeVideoRef.current) {
       const current = videoRefs.current[i]
@@ -295,6 +311,7 @@ function Home() {
     window.clearTimeout(colorTimerRef.current)
     window.clearTimeout(fadeTimerRef.current)
     fadingOutRef.current = null
+    queuedVideoRef.current = null
   }, [])
 
   // 本地后端可用时保留作品集/控制台入口；GitHub Pages 纯静态托管只保留一个控制台入口
